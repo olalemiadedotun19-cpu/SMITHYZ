@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SMITHYZ • Ogudu Branch</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+<!-- Firebase Integration -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+
+<style>
+:root {
+  --primary: #64748b;
+  --primary-dark: #475569;
+  --primary-light: rgba(100, 116, 139, 0.1);
+  --secondary: #475569;
+  --success: #00c853;
+  --warning: #ffb300;
+  --danger: #ff3d71;
+  --expense: #ff3d71;
+  --income: #00c853;
+  --light: #ffffff;
+  --dark: #0f172a;
+  --gray-200: #e2e8f0;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-700: #334155;
+  --radius-md: 14px;
+  --shadow-1: 0 4px 15px rgba(0, 0, 0, 0.08);
+  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #f5f7ff 0%, #f8fafc 100%);
+  color: var(--dark);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 16px 12px 88px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+  overflow-x: hidden;
+}
+
+/* Cloud Sync Indicator */
+.cloud-indicator {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--shadow-1);
+  z-index: 999;
+  border: 1px solid rgba(100, 116, 139, 0.1);
+}
+
+.cloud-online {
+  color: var(--success);
+  border-color: rgba(0, 200, 83, 0.2);
+  background: rgba(0, 200, 83, 0.1);
+}
+
+.cloud-offline {
+  color: var(--danger);
+  border-color: rgba(255, 61, 113, 0.2);
+  background: rgba(255, 61, 113, 0.1);
+}
+
+/* Header - Optimized for mobile */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 12px;
+}
+
+.brand h1 {
+  font-size: 24px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+
+.branch-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  flex-wrap: wrap;
+}
+
+.branch-tag {
+  background: var(--primary);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.branch-info p {
+  color: var(--gray-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  background: white;
+  border: none;
+  font-size: 22px;
+  color: var(--primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Branch Header */
+.ogudu-header {
+  background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+  padding: 18px;
+  border-radius: var(--radius-md);
+  margin-bottom: 18px;
+  color: white;
+}
+
+.ogudu-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.ogudu-header p {
+  font-size: 13px;
+  opacity: 0.95;
+}
+
+/* Balance Card - Optimized for mobile */
+.balance-card {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-1);
+}
+
+.balance-label {
+  font-size: 13px;
+  color: var(--gray-500);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.balance-amount {
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--dark);
+  margin-bottom: 18px;
+  line-height: 1.1;
+  word-break: break-word;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stat-box {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+  min-height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--gray-500);
+  margin-bottom: 6px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.stat-value {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stat-income .stat-value {
+  color: var(--success);
+}
+
+.stat-expense .stat-value {
+  color: var(--danger);
+}
+
+.stat-net .stat-value {
+  color: var(--primary);
+}
+
+/* Quick Actions - Optimized grid for mobile */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.action-btn {
+  padding: 14px 8px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: white;
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.2s;
+  min-height: 72px;
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+}
+
+.action-btn i {
+  font-size: 18px;
+}
+
+.action-btn.primary {
+  background: var(--primary);
+  color: white;
+}
+
+.action-btn.success {
+  background: var(--success);
+  color: white;
+}
+
+.action-btn.danger {
+  background: var(--danger);
+  color: white;
+}
+
+.action-btn.warning {
+  background: var(--warning);
+  color: white;
+}
+
+/* Recent Transactions - SCROLLABLE */
+.recent-card {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  height: 500px;
+}
+
+.recent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.recent-header h2 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.view-all {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 700;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.transaction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  overflow-y: auto;
+  padding-right: 4px;
+  max-height: calc(500px - 80px);
+}
+
+.transaction-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.transaction-list::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.transaction-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.transaction-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+  min-height: 64px;
+  flex-shrink: 0;
+}
+
+.transaction-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.transaction-info h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transaction-info p {
+  font-size: 12px;
+  color: var(--gray-500);
+  line-height: 1.2;
+}
+
+.transaction-amount {
+  font-size: 16px;
+  font-weight: 800;
+  margin-left: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.transaction-item.sales .transaction-amount,
+.transaction-item.services .transaction-amount,
+.transaction-item.income .transaction-amount {
+  color: var(--success);
+}
+
+.transaction-item.expense .transaction-amount {
+  color: var(--danger);
+}
+
+/* Expense Badge */
+.expense-badge {
+  background: rgba(255, 61, 113, 0.1);
+  color: var(--danger);
+  padding: 2px 6px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.expense-badge::before {
+  content: '💸';
+  font-size: 9px;
+}
+
+/* Modals - Optimized for mobile */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 16px;
+  z-index: 1000;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-content {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  width: 100%;
+  max-width: 400px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: var(--shadow-2);
+  margin: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.modal-header h2 {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 22px;
+  color: var(--gray-500);
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.close-btn:active {
+  background: #f1f5f9;
+}
+
+/* Sale Modal Specific */
+.category-select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-200);
+  background: white;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 18px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.products-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.product-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-info h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.product-info p {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.quantity-input {
+  width: 80px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 2px solid var(--gray-200);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  min-width: 80px;
+}
+
+.quantity-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* Expense Modal Specific */
+.input-group {
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-200);
+  background: white;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* Type Selector */
+.type-selector {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 18px;
+}
+
+.type-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--gray-500);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.type-btn.active {
+  background: white;
+  box-shadow: var(--shadow-1);
+}
+
+.type-income.active {
+  color: var(--success);
+}
+
+.type-expense.active {
+  color: var(--danger);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.confirm-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.cancel-btn {
+  background: #f1f5f9;
+  color: var(--gray-700);
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 14px 0 20px;
+  border-top: 1px solid var(--gray-200);
+  max-width: 420px;
+  margin: 0 auto;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--gray-500);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px;
+  min-width: 56px;
+}
+
+.nav-item i {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+/* No transactions message */
+.no-transactions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  color: #94a3b8;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.no-transactions i {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.no-transactions p {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 360px) {
+  .balance-amount {
+    font-size: 32px;
+  }
+  
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  
+  .stat-box {
+    padding: 12px 8px;
+    min-height: 65px;
+  }
+  
+  .stat-value {
+    font-size: 16px;
+  }
+  
+  .quick-actions {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  
+  .action-btn {
+    min-height: 68px;
+    padding: 12px 6px;
+  }
+  
+  .transaction-item {
+    padding: 12px;
+  }
+  
+  .modal-content {
+    padding: 18px;
+  }
+}
+
+/* Prevent zoom on input focus on mobile */
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important; /* Prevents iOS zoom */
+  }
+}
+
+/* Custom scrollbar for webkit */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Firebase Status Toast */
+.firebase-toast {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--shadow-2);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.firebase-toast.success {
+  color: var(--success);
+  border: 1px solid rgba(0, 200, 83, 0.2);
+  background: rgba(0, 200, 83, 0.1);
+}
+
+.firebase-toast.error {
+  color: var(--danger);
+  border: 1px solid rgba(255, 61, 113, 0.2);
+  background: rgba(255, 61, 113, 0.1);
+}
+
+.firebase-toast.info {
+  color: var(--primary);
+  border: 1px solid rgba(100, 116, 139, 0.2);
+  background: rgba(100, 116, 139, 0.1);
+}
+
+/* Sync Status in Transaction */
+.sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  margin-left: 8px;
+}
+
+.sync-indicator.synced {
+  color: var(--success);
+}
+
+.sync-indicator.unsynced {
+  color: var(--warning);
+}
+</style>
+</head>
+<body>
+<!-- Cloud Sync Indicator -->
+<div id="cloudIndicator" class="cloud-indicator cloud-online">
+  <i class="ri-cloud-line" id="cloudIcon"></i>
+  <span id="cloudStatus">Loading...</span>
+</div>
+
+<!-- Firebase Status Toast -->
+<div id="firebaseToast" class="firebase-toast">
+  <i class="ri-information-line"></i>
+  <span id="toastMessage">Sync complete</span>
+</div>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <h1>SMITHYZ</h1>
+      <div class="branch-info">
+        <div class="branch-tag">OGUDU</div>
+        <p>Branch Dashboard</p>
+      </div>
+    </div>
+    <button class="menu-btn" onclick="openMenuModal()">
+      <i class="ri-menu-3-line"></i>
+    </button>
+  </header>
+
+  <!-- Branch Header -->
+  <div class="ogudu-header">
+    <h2>Ogudu Branch</h2>
+    <p>Today's performance overview</p>
+  </div>
+
+  <!-- Balance Card -->
+  <div class="balance-card">
+    <div class="balance-label">Branch Net Balance</div>
+    <div class="balance-amount" id="balance">₦0.00</div>
+    
+    <div class="stats-grid">
+      <div class="stat-box stat-income">
+        <div class="stat-label">Income</div>
+        <div class="stat-value" id="incomeTotal">₦0</div>
+      </div>
+      <div class="stat-box stat-expense">
+        <div class="stat-label">Expenses</div>
+        <div class="stat-value" id="expenseTotal">₦0</div>
+      </div>
+      <div class="stat-box stat-net">
+        <div class="stat-label">Transactions</div>
+        <div class="stat-value" id="transactionsCount">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions - 4 buttons in grid -->
+  <div class="quick-actions">
+    <button class="action-btn primary" onclick="openSaleModal()">
+      <i class="ri-shopping-cart-2-line"></i>
+      Add Sale
+    </button>
+    <button class="action-btn success" onclick="openServiceModal()">
+      <i class="ri-service-line"></i>
+      Add Service
+    </button>
+    <button class="action-btn danger" onclick="openExpenseModal()">
+      <i class="ri-money-pound-circle-line"></i>
+      Add Expense
+    </button>
+    <button class="action-btn warning" onclick="openPasswordModal('delete')">
+      <i class="ri-delete-bin-line"></i>
+      Delete Last
+    </button>
+  </div>
+
+  <!-- Recent Transactions - Scrollable -->
+  <div class="recent-card">
+    <div class="recent-header">
+      <h2>Recent Activity</h2>
+      <button class="view-all" onclick="viewAllRecords()">View All</button>
+    </div>
+    
+    <div class="transaction-list" id="transactionList">
+      <!-- Transactions will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Sale Modal -->
+<div class="modal" id="saleModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Sale</h2>
+      <button class="close-btn" onclick="closeModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <select class="category-select" id="categorySelect" onchange="loadProducts()">
+      <option value="">-- Select Category --</option>
+      <option value="drink">Drinks</option>
+      <option value="food">Food</option>
+      <option value="lodging">Lodging</option>
+      <option value="shortrest">Short Rest</option>
+    </select>
+    
+    <div class="products-grid" id="productsGrid">
+      <!-- Products will be loaded here -->
+    </div>
+    
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="confirm-btn" onclick="processSale()">Add Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Expense Modal -->
+<div class="modal" id="expenseModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add Expense/Income</h2>
+      <button class="close-btn" onclick="closeExpenseModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <!-- Type Selector -->
+    <div class="type-selector">
+      <button class="type-btn type-expense active" onclick="setExpenseType('expense')">
+        <i class="ri-arrow-up-line"></i> Expense
+      </button>
+      <button class="type-btn type-income" onclick="setExpenseType('income')">
+        <i class="ri-arrow-down-line"></i> Income
+      </button>
+    </div>
+
+    <!-- Form -->
+    <div class="input-group">
+      <label for="expenseDescription">Description</label>
+      <input type="text" id="expenseDescription" placeholder="What's this for?">
+    </div>
+
+    <div class="input-group">
+      <label for="expenseAmount">Amount (₦)</label>
+      <input type="number" id="expenseAmount" placeholder="0.00" min="0" step="0.01">
+    </div>
+
+    <div class="input-group">
+      <label for="expenseCategory">Category</label>
+      <select id="expenseCategory">
+        <option value="supplies">Supplies</option>
+        <option value="utilities">Utilities (Electricity/Water)</option>
+        <option value="staff">Staff Payment</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="transport">Transportation</option>
+        <option value="food">Food & Refreshments</option>
+        <option value="marketing">Marketing</option>
+        <option value="rent">Rent</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="expenseDate">Date</label>
+      <input type="date" id="expenseDate">
+    </div>
+
+    <div class="input-group">
+      <label for="expenseNotes">Notes (Optional)</label>
+      <textarea id="expenseNotes" rows="2" placeholder="Any additional notes..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeExpenseModal()">Cancel</button>
+      <button class="confirm-btn" onclick="processExpense()">Add Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password Modal -->
+<div class="modal" id="passwordModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="passwordTitle">Admin Authentication</h2>
+      <button class="close-btn" onclick="closePasswordModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <input type="password" class="category-select" id="passwordInput" placeholder="Enter admin password">
+    
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closePasswordModal()">Cancel</button>
+      <button class="confirm-btn" onclick="verifyPassword()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu Modal -->
+<div class="modal" id="menuModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Dashboard Menu</h2>
+      <button class="close-btn" onclick="closeMenuModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <button class="action-btn" onclick="exportData()" style="width: 100%;">
+        <i class="ri-download-line"></i> Export Data
+      </button>
+      <button class="action-btn" onclick="viewExpenseReport()" style="width: 100%;">
+        <i class="ri-file-chart-line"></i> Expense Report
+      </button>
+      <button class="action-btn" onclick="syncToFirebase()" style="width: 100%; background: var(--primary); color: white;">
+        <i class="ri-cloud-line"></i> Sync to Cloud
+      </button>
+      <button class="action-btn danger" onclick="openPasswordModal('reset')" style="width: 100%;">
+        <i class="ri-refresh-line"></i> Reset Branch Data
+      </button>
+      <button class="action-btn" onclick="goBackToBranchSelection()" style="width: 100%;">
+        <i class="ri-arrow-left-line"></i> Back to Branches
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation - Only Home Tab -->
+<nav class="bottom-nav">
+  <a href="#" class="nav-item active">
+    <i class="ri-home-5-line"></i>
+    Home
+  </a>
+</nav>
+
+<script>
+// ========================
+// FIREBASE CONFIGURATION
+// ========================
+const firebaseConfig = {
+    apiKey: "AIzaSyDIvNcmT05_MJcFvaYgp0EqWSzu-Ev8BNM",
+    authDomain: "smithyz-businesses.firebaseapp.com",
+    databaseURL: "https://smithyz-businesses-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "smithyz-businesses",
+    storageBucket: "smithyz-businesses.firebasestorage.app",
+    messagingSenderId: "38330156573",
+    appId: "1:38330156573:web:b703f614e4a630b27e28f4",
+    measurementId: "G-8Y8PK76PPX"
+};
+
+// Firebase variables
+let firebaseInitialized = false;
+let database;
+let firebaseStatus = {
+    connected: false,
+    lastSync: null
+};
+
+// Update cloud status indicator
+function updateCloudStatus(isConnected, message) {
+    const indicator = document.getElementById('cloudIndicator');
+    const cloudIcon = document.getElementById('cloudIcon');
+    const cloudStatus = document.getElementById('cloudStatus');
+    
+    if (isConnected) {
+        indicator.className = "cloud-indicator cloud-online";
+        cloudIcon.className = "ri-cloud-line";
+        cloudStatus.textContent = message;
+    } else {
+        indicator.className = "cloud-indicator cloud-offline";
+        cloudIcon.className = "ri-cloud-off-line";
+        cloudStatus.textContent = message;
+    }
+}
+
+// Show toast notification
+function showFirebaseToast(message, type = 'success') {
+    const toast = document.getElementById('firebaseToast');
+    const toastMessage = document.getElementById('toastMessage');
+    
+    toastMessage.textContent = message;
+    toast.className = `firebase-toast ${type}`;
+    toast.style.display = 'flex';
+    
+    setTimeout(() => {
+        toast.style.display = 'none';
+    }, 3000);
+}
+
+// Initialize Firebase
+function initializeFirebase() {
+    try {
+        // Check if Firebase is already initialized
+        if (firebase.apps.length > 0) {
+            firebase.app().delete();
+        }
+        
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        firebaseInitialized = true;
+        
+        // Set up connection listener
+        const connectedRef = database.ref(".info/connected");
+        connectedRef.on("value", (snap) => {
+            if (snap.val() === true) {
+                updateCloudStatus(true, "Cloud Sync Active");
+                firebaseStatus.connected = true;
+                firebaseStatus.lastSync = new Date().toISOString();
+                
+                // Auto-sync when connection is restored
+                setTimeout(() => {
+                    syncToFirebase();
+                }, 1000);
+                
+                showFirebaseToast('Connected to cloud', 'success');
+            } else {
+                updateCloudStatus(false, "Cloud Offline");
+                firebaseStatus.connected = false;
+            }
+        });
+        
+        return true;
+    } catch (error) {
+        console.error("Firebase initialization error:", error);
+        updateCloudStatus(false, "Firebase Error");
+        firebaseInitialized = false;
+        showFirebaseToast('Firebase connection failed', 'error');
+        return false;
+    }
+}
+
+// Save transaction to Firebase
+function saveTransactionToFirebase(transaction) {
+    if (!firebaseInitialized || !database || !firebaseStatus.connected) {
+        console.log("Firebase not available, saving transaction locally only");
+        return null;
+    }
+    
+    try {
+        // Use BR-06 as branch code for Ogudu (matching choice.html)
+        const branchCode = 'BR-06';
+        const transactionRef = database.ref(`transactions/${branchCode}`);
+        
+        // Add additional metadata
+        transaction.branch = branchCode;
+        transaction.branchName = 'Ogudu';
+        transaction.timestamp = new Date().toISOString();
+        transaction.syncedAt = new Date().toISOString();
+        
+        // Push to Firebase
+        const newTransactionRef = transactionRef.push();
+        newTransactionRef.set(transaction)
+            .then(() => {
+                console.log("Transaction saved to Firebase:", transaction);
+                firebaseStatus.lastSync = new Date().toISOString();
+                
+                // Also update the main dashboard's totals in Firebase
+                updateMainDashboardInFirebase(transaction.amount || 0);
+                
+                showFirebaseToast('Transaction synced to cloud', 'success');
+            })
+            .catch(error => {
+                console.error("Error saving to Firebase:", error);
+                showFirebaseToast('Failed to sync to cloud', 'error');
+            });
+        
+        return newTransactionRef.key;
+    } catch (error) {
+        console.error("Error in saveTransactionToFirebase:", error);
+        return null;
+    }
+}
+
+// Update main dashboard balance in Firebase
+function updateMainDashboardInFirebase(amount) {
+    if (!firebaseInitialized || !database || !firebaseStatus.connected) {
+        return;
+    }
+    
+    try {
+        // Get current main dashboard data from Firebase
+        const mainDashboardRef = database.ref('dashboard/main');
+        
+        mainDashboardRef.once('value').then(snapshot => {
+            let mainData = snapshot.val() || {
+                balance: 0,
+                totalTransactions: 0,
+                lastUpdated: new Date().toISOString()
+            };
+            
+            // Update balance
+            mainData.balance = (parseFloat(mainData.balance) || 0) + (parseFloat(amount) || 0);
+            mainData.totalTransactions = (parseInt(mainData.totalTransactions) || 0) + 1;
+            mainData.lastUpdated = new Date().toISOString();
+            
+            // Save back to Firebase
+            mainDashboardRef.set(mainData)
+                .then(() => {
+                    console.log("Main dashboard updated in Firebase");
+                })
+                .catch(error => {
+                    console.error("Error updating main dashboard:", error);
+                });
+        });
+    } catch (error) {
+        console.error("Error in updateMainDashboardInFirebase:", error);
+    }
+}
+
+// Delete transaction from Firebase
+function deleteTransactionFromFirebase(transactionId) {
+    if (!firebaseInitialized || !database || !firebaseStatus.connected || !transactionId) {
+        return false;
+    }
+    
+    try {
+        // BR-06 is Ogudu branch code
+        const transactionRef = database.ref(`transactions/BR-06/${transactionId}`);
+        transactionRef.remove()
+            .then(() => {
+                console.log("Transaction deleted from Firebase");
+                showFirebaseToast('Transaction removed from cloud', 'success');
+            })
+            .catch(error => {
+                console.error("Error deleting from Firebase:", error);
+                showFirebaseToast('Failed to remove from cloud', 'error');
+            });
+        
+        return true;
+    } catch (error) {
+        console.error("Error in deleteTransactionFromFirebase:", error);
+        return false;
+    }
+}
+
+// Sync all local transactions to Firebase
+function syncToFirebase() {
+    if (!firebaseInitialized || !database || !firebaseStatus.connected) {
+        showFirebaseToast('Cannot sync: Offline', 'error');
+        return;
+    }
+    
+    try {
+        const localTransactions = oguduDashboard.branchData.transactions || [];
+        let syncedCount = 0;
+        
+        // Check which transactions need syncing
+        localTransactions.forEach(transaction => {
+            if (!transaction.firebaseKey) {
+                // This transaction hasn't been synced yet
+                const firebaseKey = saveTransactionToFirebase(transaction);
+                if (firebaseKey) {
+                    transaction.firebaseKey = firebaseKey;
+                    syncedCount++;
+                }
+            }
+        });
+        
+        // Update local storage with Firebase keys
+        oguduDashboard.saveBranchData();
+        
+        if (syncedCount > 0) {
+            showFirebaseToast(`${syncedCount} transactions synced to cloud`, 'success');
+        } else {
+            showFirebaseToast('All transactions already synced', 'info');
+        }
+        
+        firebaseStatus.lastSync = new Date().toISOString();
+    } catch (error) {
+        console.error("Error in syncToFirebase:", error);
+        showFirebaseToast('Sync failed', 'error');
+    }
+}
+
+// ========================
+// DASHBOARD MANAGER (ENHANCED WITH FIREBASE)
+// ========================
+class OguduDashboardManager {
+  constructor() {
+    this.branchName = 'OGUDU';
+    this.branchCode = 'BR-06'; // Matching choice.html
+    this.branchData = this.loadBranchData();
+    this.currentAction = null;
+    this.adminPassword = 'ogudu123';
+    this.expenseType = 'expense';
+    
+    this.productCategories = {
+      drink: 'Drinks',
+      food: 'Food',
+      lodging: 'Lodging',
+      shortrest: 'Short Rest'
+    };
+    
+    // UPDATED: Match Bariga's detailed expense categories
+    this.expenseCategories = {
+      supplies: 'Supplies',
+      utilities: 'Utilities (Electricity/Water)',
+      staff: 'Staff Payment',
+      maintenance: 'Maintenance',
+      transport: 'Transportation',
+      food: 'Food & Refreshments',
+      marketing: 'Marketing',
+      rent: 'Rent',
+      other: 'Other'
+    };
+    
+    this.initialize();
+  }
+  
+  // Load SHARED products from main dashboard
+  loadSharedProducts() {
+    try {
+      const saved = localStorage.getItem('dashboardData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (data.products) {
+          return data.products;
+        }
+      }
+    } catch (e) {
+      console.error('Error loading shared products:', e);
+    }
+    
+    // Fallback products
+    return {
+      drink: [
+        { name: 'Coke', price: 150 },
+        { name: 'Fanta', price: 150 },
+        { name: 'Sprite', price: 150 },
+        { name: 'Water', price: 100 }
+      ],
+      food: [
+        { name: 'Rice & Stew', price: 500 },
+        { name: 'Beans', price: 300 },
+        { name: 'Spaghetti', price: 400 }
+      ],
+      lodging: [
+        { name: 'Standard Room', price: 5000 },
+        { name: 'VIP Room', price: 10000 }
+      ],
+      shortrest: [
+        { name: '3 Hours Rest', price: 2000 },
+        { name: '6 Hours Rest', price: 3500 }
+      ]
+    };
+  }
+  
+  // Load BRANCH-specific data
+  loadBranchData() {
+    try {
+      const saved = localStorage.getItem(`dashboardData_${this.branchName}`);
+      if (saved) {
+        const data = JSON.parse(saved);
+        // Ensure required structure
+        data.transactions = data.transactions || [];
+        data.balance = Number(data.balance || 0);
+        data.incomeTotal = Number(data.incomeTotal || 0);
+        data.expenseTotal = Number(data.expenseTotal || 0);
+        return data;
+      }
+    } catch (e) {
+      console.error('Error loading branch data:', e);
+    }
+    
+    // Default branch structure
+    return {
+      balance: 0,
+      incomeTotal: 0,
+      expenseTotal: 0,
+      transactions: []
+    };
+  }
+  
+  // Save BRANCH data only
+  saveBranchData() {
+    localStorage.setItem(`dashboardData_${this.branchName}`, JSON.stringify(this.branchData));
+    window.dispatchEvent(new Event('storage'));
+  }
+  
+  // Generate unique ID for transactions
+  generateTransactionId() {
+    return 'ogudu_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  }
+  
+  initialize() {
+    // Initialize Firebase first
+    setTimeout(() => {
+      initializeFirebase();
+    }, 500);
+    
+    this.renderDashboard();
+    
+    // Auto-refresh every 2 seconds
+    setInterval(() => {
+      this.branchData = this.loadBranchData();
+      this.renderDashboard();
+    }, 2000);
+    
+    // Set today's date in expense modal
+    this.setTodayDate();
+  }
+  
+  setTodayDate() {
+    const today = new Date().toISOString().split('T')[0];
+    if (document.getElementById('expenseDate')) {
+      document.getElementById('expenseDate').value = today;
+    }
+  }
+  
+  formatCurrency(amount) {
+    return '₦' + Number(amount).toLocaleString('en-NG', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  
+  formatCompactCurrency(amount) {
+    return '₦' + Number(amount).toLocaleString('en-NG', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
+  }
+  
+  formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now - date);
+    const diffMinutes = Math.floor(diffTime / (1000 * 60));
+    const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+    
+    if (diffMinutes < 60) {
+      return `${diffMinutes}m ago`;
+    } else if (diffHours < 24) {
+      return `${diffHours}h ago`;
+    }
+    
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+  
+  calculateTotals() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    let incomeTotal = 0;
+    let expenseTotal = 0;
+    
+    this.branchData.transactions.forEach(tx => {
+      const txDate = new Date(tx.date);
+      txDate.setHours(0, 0, 0, 0);
+      
+      // Only count today's transactions
+      if (txDate.getTime() === today.getTime()) {
+        if (tx.amount >= 0) {
+          incomeTotal += Math.abs(tx.amount);
+        } else {
+          expenseTotal += Math.abs(tx.amount);
+        }
+      }
+    });
+    
+    this.branchData.incomeTotal = incomeTotal;
+    this.branchData.expenseTotal = expenseTotal;
+    this.branchData.balance = incomeTotal - expenseTotal;
+  }
+  
+  renderDashboard() {
+    // Calculate totals
+    this.calculateTotals();
+    
+    // Update display
+    document.getElementById('balance').textContent = this.formatCurrency(this.branchData.balance);
+    document.getElementById('incomeTotal').textContent = this.formatCompactCurrency(this.branchData.incomeTotal);
+    document.getElementById('expenseTotal').textContent = this.formatCompactCurrency(this.branchData.expenseTotal);
+    document.getElementById('transactionsCount').textContent = this.branchData.transactions.length;
+    
+    // Update recent transactions
+    this.renderRecentTransactions();
+  }
+  
+  renderRecentTransactions() {
+    const container = document.getElementById('transactionList');
+    // Show 10 transactions for better scrolling experience
+    const transactions = this.branchData.transactions.slice(0, 10);
+    
+    if (transactions.length === 0) {
+      container.innerHTML = `
+        <div class="no-transactions">
+          <i class="ri-wallet-3-line"></i>
+          <p>No transactions yet</p>
+          <p style="font-size: 12px; margin-top: 8px; color: #94a3b8;">Add your first sale to see it here</p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = transactions.map(tx => {
+      const isService = tx.category === 'lodging' || tx.category === 'shortrest';
+      const isExpense = tx.amount < 0;
+      const isIncome = tx.amount >= 0 && !isService && tx.category !== 'sales';
+      
+      let typeClass = 'sales';
+      if (isService) typeClass = 'services';
+      if (isExpense) typeClass = 'expense';
+      if (isIncome) typeClass = 'income';
+      
+      const categoryName = isExpense ? 
+        (this.expenseCategories[tx.category] || tx.category) :
+        (this.productCategories[tx.category] || tx.category);
+      
+      // Check if synced to Firebase
+      const syncedIcon = tx.firebaseKey ? 
+        '<span class="sync-indicator synced" title="Synced to cloud"><i class="ri-cloud-line"></i></span>' : 
+        '<span class="sync-indicator unsynced" title="Not synced"><i class="ri-cloud-off-line"></i></span>';
+      
+      return `
+        <div class="transaction-item ${typeClass}">
+          <div class="transaction-info">
+            <h3 title="${tx.item || 'Transaction'}">${tx.item || 'Transaction'}</h3>
+            <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px;">
+              <span style="font-size: 11px; color: #64748b;">${categoryName}</span>
+              ${isExpense ? '<span class="expense-badge">Expense</span>' : ''}
+              ${syncedIcon}
+            </div>
+            <p>${this.formatDate(tx.date || new Date())}</p>
+          </div>
+          <div class="transaction-amount">
+            ${tx.amount >= 0 ? '+' : ''}${this.formatCurrency(tx.amount || 0)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  // Sale Modal Functions
+  openSaleModal() {
+    document.getElementById('modalTitle').textContent = 'Add Sale';
+    document.getElementById('saleModal').style.display = 'flex';
+    document.getElementById('categorySelect').value = '';
+    document.getElementById('productsGrid').innerHTML = '';
+  }
+  
+  openServiceModal() {
+    document.getElementById('modalTitle').textContent = 'Add Service';
+    document.getElementById('saleModal').style.display = 'flex';
+    document.getElementById('categorySelect').value = 'lodging';
+    this.loadProducts();
+  }
+  
+  closeModal() {
+    document.getElementById('saleModal').style.display = 'none';
+  }
+  
+  // Expense Modal Functions
+  openExpenseModal() {
+    this.expenseType = 'expense';
+    document.getElementById('expenseModal').style.display = 'flex';
+    document.getElementById('expenseDescription').value = '';
+    document.getElementById('expenseAmount').value = '';
+    document.getElementById('expenseCategory').value = 'supplies';
+    this.setTodayDate();
+    document.getElementById('expenseNotes').value = '';
+    
+    // Set active button
+    document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector('.type-expense').classList.add('active');
+  }
+  
+  closeExpenseModal() {
+    document.getElementById('expenseModal').style.display = 'none';
+  }
+  
+  setExpenseType(type) {
+    this.expenseType = type;
+    document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+    if (type === 'expense') {
+      document.querySelector('.type-expense').classList.add('active');
+    } else {
+      document.querySelector('.type-income').classList.add('active');
+    }
+  }
+  
+  loadProducts() {
+    const category = document.getElementById('categorySelect').value;
+    const container = document.getElementById('productsGrid');
+    
+    if (!category) {
+      container.innerHTML = '<p style="text-align: center; color: #64748b; padding: 20px;">Select a category first</p>';
+      return;
+    }
+    
+    const sharedProducts = this.loadSharedProducts();
+    const products = sharedProducts[category] || [];
+    
+    if (products.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 20px; color: #64748b;">
+          <i class="ri-inbox-line" style="font-size: 32px; margin-bottom: 12px;"></i>
+          <p>No products in this category</p>
+          <p style="font-size: 12px; color: #94a3b8; margin-top: 8px;">
+            Products are managed in the main dashboard
+          </p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = products.map(product => `
+      <div class="product-item">
+        <div class="product-info">
+          <h3>${product.name}</h3>
+          <p>${this.formatCurrency(product.price)} each</p>
+        </div>
+        <input type="number" 
+               class="quantity-input" 
+               data-product="${product.name}" 
+               data-price="${product.price}"
+               min="0" 
+               placeholder="Qty" 
+               value="0">
+      </div>
+    `).join('');
+  }
+  
+  processSale() {
+    const category = document.getElementById('categorySelect').value;
+    
+    if (!category) {
+      alert('Please select a category first!');
+      return;
+    }
+    
+    const quantityInputs = document.querySelectorAll('.quantity-input');
+    let saleMade = false;
+    
+    quantityInputs.forEach(input => {
+      const quantity = parseInt(input.value) || 0;
+      
+      if (quantity > 0) {
+        const productName = input.dataset.product;
+        const productPrice = parseFloat(input.dataset.price);
+        const amount = productPrice * quantity;
+        
+        // Create transaction object
+        const transaction = {
+          id: this.generateTransactionId(),
+          item: productName,
+          amount: amount,
+          category: category,
+          quantity: quantity,
+          branch: this.branchCode,
+          branchName: this.branchName,
+          date: new Date().toISOString(),
+          type: 'sale',
+          productPrice: productPrice
+        };
+        
+        // Add transaction to BRANCH
+        this.branchData.transactions.unshift(transaction);
+        
+        // Save to Firebase (if connected)
+        const firebaseKey = saveTransactionToFirebase(transaction);
+        if (firebaseKey) {
+          transaction.firebaseKey = firebaseKey;
+        }
+        
+        saleMade = true;
+      }
+    });
+    
+    if (!saleMade) {
+      alert('Please enter quantity for at least one product!');
+      return;
+    }
+    
+    // Save BRANCH data
+    this.saveBranchData();
+    
+    // Update display
+    this.renderDashboard();
+    this.closeModal();
+    
+    alert('Sale added successfully!');
+  }
+  
+  processExpense() {
+    const description = document.getElementById('expenseDescription').value.trim();
+    const amount = parseFloat(document.getElementById('expenseAmount').value);
+    const category = document.getElementById('expenseCategory').value;
+    const date = document.getElementById('expenseDate').value;
+    const notes = document.getElementById('expenseNotes').value.trim();
+    
+    if (!description) {
+      alert('Please enter a description!');
+      return;
+    }
+    
+    if (!amount || amount <= 0) {
+      alert('Please enter a valid amount!');
+      return;
+    }
+    
+    if (!date) {
+      alert('Please select a date!');
+      return;
+    }
+    
+    // Adjust amount based on type
+    const adjustedAmount = this.expenseType === 'expense' ? -Math.abs(amount) : Math.abs(amount);
+    
+    // Create transaction object
+    const transaction = {
+      id: this.generateTransactionId(),
+      item: description,
+      amount: adjustedAmount,
+      category: category,
+      branch: this.branchCode,
+      branchName: this.branchName,
+      date: date + 'T00:00:00',
+      type: this.expenseType,
+      notes: notes
+    };
+    
+    // Add transaction to BRANCH
+    this.branchData.transactions.unshift(transaction);
+    
+    // Save to Firebase (if connected)
+    const firebaseKey = saveTransactionToFirebase(transaction);
+    if (firebaseKey) {
+      transaction.firebaseKey = firebaseKey;
+    }
+    
+    // Save BRANCH data
+    this.saveBranchData();
+    
+    // Update display
+    this.renderDashboard();
+    this.closeExpenseModal();
+    
+    alert(`${this.expenseType === 'expense' ? 'Expense' : 'Income'} added successfully!`);
+  }
+  
+  // Password Modal Functions
+  openPasswordModal(action) {
+    this.currentAction = action;
+    document.getElementById('passwordTitle').textContent = 
+      action === 'delete' ? 'Delete Last Transaction' : 'Reset Branch Data';
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordModal').style.display = 'flex';
+  }
+  
+  closePasswordModal() {
+    document.getElementById('passwordModal').style.display = 'none';
+    this.currentAction = null;
+  }
+  
+  verifyPassword() {
+    const password = document.getElementById('passwordInput').value;
+    
+    if (password !== this.adminPassword) {
+      alert('Incorrect password!');
+      return;
+    }
+    
+    if (this.currentAction === 'delete') {
+      this.deleteLastTransaction();
+    } else if (this.currentAction === 'reset') {
+      this.resetBranchData();
+    }
+    
+    this.closePasswordModal();
+  }
+  
+  deleteLastTransaction() {
+    if (this.branchData.transactions.length === 0) {
+      alert('No transactions to delete!');
+      return;
+    }
+    
+    const lastTransaction = this.branchData.transactions[0];
+    
+    // Remove from Firebase if it was synced
+    if (lastTransaction.firebaseKey) {
+      deleteTransactionFromFirebase(lastTransaction.firebaseKey);
+    }
+    
+    // Remove from branch
+    this.branchData.transactions.shift();
+    
+    // Save BRANCH data
+    this.saveBranchData();
+    
+    this.renderDashboard();
+    alert('Last transaction deleted successfully!');
+  }
+  
+  resetBranchData() {
+    if (confirm('Are you sure you want to reset Ogudu branch data? This will clear ALL branch transactions.')) {
+      // Remove all transactions from Firebase
+      if (firebaseInitialized && firebaseStatus.connected) {
+        showFirebaseToast('Branch data reset (local only)', 'info');
+      }
+      
+      this.branchData.balance = 0;
+      this.branchData.incomeTotal = 0;
+      this.branchData.expenseTotal = 0;
+      this.branchData.transactions = [];
+      this.saveBranchData();
+      
+      this.renderDashboard();
+      alert('Ogudu branch data reset successfully!');
+    }
+  }
+  
+  // Menu Functions
+  openMenuModal() {
+    document.getElementById('menuModal').style.display = 'flex';
+  }
+  
+  closeMenuModal() {
+    document.getElementById('menuModal').style.display = 'none';
+  }
+  
+  exportData() {
+    const dataStr = JSON.stringify(this.branchData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `smithyz-${this.branchName}-data-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    alert(`${this.branchName} data exported successfully!`);
+    this.closeMenuModal();
+  }
+  
+  viewExpenseReport() {
+    const expenses = this.branchData.transactions.filter(tx => tx.amount < 0);
+    const income = this.branchData.transactions.filter(tx => tx.amount >= 0);
+    
+    if (expenses.length === 0 && income.length === 0) {
+      alert('No transactions available for report.');
+      return;
+    }
+    
+    let totalExpenses = expenses.reduce((sum, tx) => sum + Math.abs(tx.amount), 0);
+    let totalIncome = income.reduce((sum, tx) => sum + tx.amount, 0);
+    let net = totalIncome - totalExpenses;
+    
+    // Categorize expenses
+    let expenseByCategory = {};
+    expenses.forEach(tx => {
+      const category = this.expenseCategories[tx.category] || tx.category || 'Other';
+      expenseByCategory[category] = (expenseByCategory[category] || 0) + Math.abs(tx.amount);
+    });
+    
+    let reportHTML = `
+      <h3 style="margin-bottom: 16px; font-size: 18px;">Financial Report - ${this.branchName}</h3>
+      <div style="background: #f8fafc; padding: 16px; border-radius: 12px; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span>Total Income:</span>
+          <strong style="color: var(--success)">${this.formatCurrency(totalIncome)}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+          <span>Total Expenses:</span>
+          <strong style="color: var(--danger)">${this.formatCurrency(totalExpenses)}</strong>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 2px solid #e2e8f0;">
+          <span>Net Balance:</span>
+          <strong style="color: var(--primary)">${this.formatCurrency(net)}</strong>
+        </div>
+      </div>
+    `;
+    
+    if (Object.keys(expenseByCategory).length > 0) {
+      reportHTML += '<h4 style="margin-bottom: 12px; font-size: 16px;">Expenses by Category</h4>';
+      reportHTML += '<div style="max-height: 200px; overflow-y: auto;">';
+      
+      Object.entries(expenseByCategory).sort((a, b) => b[1] - a[1]).forEach(([category, amount]) => {
+        reportHTML += `
+          <div style="display: flex; justify-content: space-between; padding: 8px; background: #f1f5f9; border-radius: 8px; margin-bottom: 8px;">
+            <span>${category}</span>
+            <strong style="color: var(--danger)">${this.formatCurrency(amount)}</strong>
+          </div>
+        `;
+      });
+      
+      reportHTML += '</div>';
+    }
+    
+    // Show in a modal
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Financial Report</h2>
+          <button class="close-btn" onclick="this.parentElement.parentElement.style.display='none'">
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+        ${reportHTML}
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+  }
+  
+  viewAllRecords() {
+    const allTransactions = this.branchData.transactions;
+    if (allTransactions.length === 0) {
+      alert('No records available.');
+      return;
+    }
+    
+    let recordsHTML = '<h3 style="margin-bottom: 16px; font-size: 18px;">All Transactions</h3>';
+    recordsHTML += '<div style="max-height: 350px; overflow-y: auto;">';
+    
+    allTransactions.forEach((tx, index) => {
+      const isExpense = tx.amount < 0;
+      const categoryName = isExpense ? 
+        (this.expenseCategories[tx.category] || tx.category) :
+        (this.productCategories[tx.category] || tx.category);
+      
+      // Check sync status
+      const syncStatus = tx.firebaseKey ? 
+        '<span style="font-size: 10px; color: var(--success); margin-left: 6px;">✓ Synced</span>' :
+        '<span style="font-size: 10px; color: var(--warning); margin-left: 6px;">⚠ Local</span>';
+      
+      recordsHTML += `
+        <div style="background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 8px; border-left: 4px solid ${isExpense ? 'var(--danger)' : 'var(--success)'}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div style="flex: 1; min-width: 0;">
+              <strong style="font-size: 14px; display: block; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis;">${tx.item || 'Transaction'}</strong>
+              <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+                ${categoryName} • ${new Date(tx.date).toLocaleDateString()}
+                ${syncStatus}
+              </div>
+            </div>
+            <span style="color: ${isExpense ? 'var(--danger)' : 'var(--success)'}; font-weight: 700; font-size: 15px; white-space: nowrap; margin-left: 8px;">
+              ${tx.amount >= 0 ? '+' : ''}${this.formatCurrency(tx.amount)}
+            </span>
+          </div>
+          ${tx.notes ? `<div style="font-size: 11px; color: #64748b; margin-top: 8px; font-style: italic;">${tx.notes}</div>` : ''}
+        </div>
+      `;
+    });
+    
+    recordsHTML += '</div>';
+    
+    // Show in a modal
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.display = 'flex';
+    modal.innerHTML = `
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>All Records - ${this.branchName}</h2>
+          <button class="close-btn" onclick="this.parentElement.parentElement.style.display='none'">
+            <i class="ri-close-line"></i>
+          </button>
+        </div>
+        ${recordsHTML}
+      </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+  }
+  
+  goBackToBranchSelection() {
+    window.location.href = 'choice.html';
+  }
+}
+
+// Initialize Ogudu dashboard
+const oguduDashboard = new OguduDashboardManager();
+
+// Global functions for onclick handlers
+function openSaleModal() { oguduDashboard.openSaleModal(); }
+function openServiceModal() { oguduDashboard.openServiceModal(); }
+function openExpenseModal() { oguduDashboard.openExpenseModal(); }
+function closeModal() { oguduDashboard.closeModal(); }
+function closeExpenseModal() { oguduDashboard.closeExpenseModal(); }
+function setExpenseType(type) { oguduDashboard.setExpenseType(type); }
+function loadProducts() { oguduDashboard.loadProducts(); }
+function processSale() { oguduDashboard.processSale(); }
+function processExpense() { oguduDashboard.processExpense(); }
+function openPasswordModal(action) { oguduDashboard.openPasswordModal(action); }
+function closePasswordModal() { oguduDashboard.closePasswordModal(); }
+function verifyPassword() { oguduDashboard.verifyPassword(); }
+function openMenuModal() { oguduDashboard.openMenuModal(); }
+function closeMenuModal() { oguduDashboard.closeMenuModal(); }
+function exportData() { oguduDashboard.exportData(); }
+function viewExpenseReport() { oguduDashboard.viewExpenseReport(); }
+function viewAllRecords() { oguduDashboard.viewAllRecords(); }
+function goBackToBranchSelection() { oguduDashboard.goBackToBranchSelection(); }
+function syncToFirebase() { syncToFirebase(); }
+</script>
+</body>
+</html>

@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Records - Finance Tracker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+<!-- Firebase Integration -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+
+<style>
+:root {
+  --bg-1: #f6f9ff;
+  --bg-2: #eef6ff;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --accent-1: #1557e0;
+  --accent-2: #60a5fa;
+  --glass: rgba(255,255,255,0.7);
+  --radius: 14px;
+  --shadow-1: 0 12px 34px rgba(14,30,60,0.08);
+  --nav-height: 64px;
+  --maxw: 420px;
+  --success: #10b981;
+  --danger: #ef4444;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color: #071133;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 18px;
+  padding-bottom: calc(var(--nav-height) + 18px);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+/* HEADER */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 900;
+  font-size: 18px;
+  box-shadow: 0 10px 30px rgba(21,87,224,0.18);
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 16px;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2), #8dd0ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% 100%;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* Cloud Sync Status */
+.sync-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eef6ff;
+  margin-bottom: 12px;
+}
+
+.sync-online {
+  color: var(--success);
+}
+
+.sync-offline {
+  color: var(--danger);
+}
+
+/* FILTERS */
+.filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: none;
+  background: #eef6ff;
+  color: var(--accent-1);
+  font-weight: 700;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #fff;
+  box-shadow: 0 10px 20px rgba(21,87,224,0.12);
+}
+
+/* SUMMARY */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.summary-card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.summary-card h3 {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.summary-card .amount {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  color: #071133;
+}
+
+.summary-income .amount {
+  color: var(--success);
+}
+
+.summary-expense .amount {
+  color: var(--danger);
+}
+
+.summary-net .amount {
+  color: var(--accent-1);
+}
+
+/* SEARCH */
+.search-box {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  border: 2px solid #e2e8f0;
+  background: white;
+  font-size: 14px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-1);
+}
+
+.search-box:focus {
+  outline: none;
+  border-color: var(--accent-1);
+}
+
+/* Branch Filter */
+.branch-filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.branch-filter-btn {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+
+.branch-filter-btn.active {
+  background: var(--accent-1);
+  color: white;
+  border-color: var(--accent-1);
+}
+
+/* RECORDS LIST */
+.record {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-1);
+  border-left: 4px solid var(--accent-1);
+  transition: transform 0.2s;
+}
+
+.record:hover {
+  transform: translateY(-2px);
+}
+
+.record-income {
+  border-left-color: var(--success);
+  background: linear-gradient(90deg, rgba(16,185,129,0.03), var(--card));
+}
+
+.record-expense {
+  border-left-color: var(--danger);
+  background: linear-gradient(90deg, rgba(239,68,68,0.03), var(--card));
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.record-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #071133;
+}
+
+.record-category {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+.record-income .record-category {
+  background: rgba(16,185,129,0.15);
+  color: #059669;
+}
+
+.record-expense .record-category {
+  background: rgba(239,68,68,0.15);
+  color: #dc2626;
+}
+
+.record-amount {
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.record-income .record-amount {
+  color: var(--success);
+}
+
+.record-expense .record-amount {
+  color: var(--danger);
+}
+
+.record-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+
+.record-datetime {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.record-date {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.record-time {
+  font-size: 11px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+/* NEW: Branch Badge Styles */
+.record-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.branch-badge {
+  background: rgba(21, 87, 224, 0.1);
+  color: var(--accent-1);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch-badge::before {
+  content: '🏢';
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* Branch-specific badge colors */
+.branch-badge.bariga {
+  background: rgba(67, 97, 238, 0.15);
+  color: #4361ee;
+}
+
+.branch-badge.berger {
+  background: rgba(114, 9, 183, 0.15);
+  color: #7209b7;
+}
+
+.branch-badge.ikotun {
+  background: rgba(255, 59, 113, 0.15);
+  color: #ff3d71;
+}
+
+.branch-badge.ilupeju {
+  background: rgba(0, 200, 83, 0.15);
+  color: #00c853;
+}
+
+.branch-badge.odugunwa {
+  background: rgba(255, 179, 0, 0.15);
+  color: #ffb300;
+}
+
+.branch-badge.ogudu {
+  background: rgba(100, 116, 139, 0.15);
+  color: #64748b;
+}
+
+.branch-badge.main {
+  background: rgba(21, 87, 224, 0.1);
+  color: var(--accent-1);
+}
+
+.record-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.delete-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(239,68,68,0.1);
+  color: var(--danger);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.delete-btn:hover {
+  background: var(--danger);
+  color: white;
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+}
+
+.empty-state h3 {
+  font-size: 18px;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.add-first-btn {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+}
+
+/* FAB */
+.fab {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  border: none;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(21,87,224,0.25);
+  z-index: 100;
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--muted);
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  background: #f1f5f9;
+}
+
+.type-selector {
+  display: flex;
+  background: #eef6ff;
+  border-radius: 12px;
+  padding: 6px;
+  margin-bottom: 20px;
+}
+
+.type-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.type-btn.active {
+  background: white;
+  color: #071133;
+  box-shadow: var(--shadow-1);
+}
+
+.type-income.active {
+  color: var(--success);
+}
+
+.type-expense.active {
+  color: var(--danger);
+}
+
+.input-group {
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.input-group input,
+.input-group select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 2px solid #e5e7eb;
+  background: white;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  outline: none;
+  border-color: var(--accent-1);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  box-shadow: var(--shadow-1);
+}
+
+.cancel-btn {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nav-height);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 6px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,250,250,0.98));
+  box-shadow: 0 -8px 30px rgba(2,6,23,0.06);
+  z-index: 1200;
+  max-width: var(--maxw);
+  margin: 0 auto;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 11px;
+  width: 56px;
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.bottom-nav a.active {
+  color: var(--accent-1);
+  background: rgba(37,99,235,0.06);
+}
+
+.bottom-nav a i {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+/* Cloud Sync Indicator */
+.cloud-indicator {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: white;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-1);
+  z-index: 999;
+  border: 1px solid rgba(21, 87, 224, 0.1);
+}
+
+.cloud-online {
+  color: var(--success);
+}
+
+.cloud-offline {
+  color: var(--danger);
+}
+</style>
+</head>
+<body>
+<!-- Cloud Sync Indicator -->
+<div id="cloudIndicator" class="cloud-indicator cloud-online">
+  <i class="ri-cloud-line" id="cloudIcon"></i>
+  <span id="cloudStatus">Loading...</span>
+</div>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand-row">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-title">Records</div>
+        <div class="brand-sub">All Branches · Live sync</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cloud Sync Status -->
+  <div class="sync-status" id="syncStatus">
+    <i class="ri-cloud-line" id="syncIcon"></i>
+    <span>Loading branch data...</span>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-btn active" data-filter="today">Today</button>
+    <button class="filter-btn" data-filter="week">This Week</button>
+    <button class="filter-btn" data-filter="month">This Month</button>
+    <button class="filter-btn" data-filter="year">This Year</button>
+    <button class="filter-btn" data-filter="all">All Time</button>
+  </div>
+
+  <!-- Branch Filter -->
+  <div class="branch-filter" id="branchFilter">
+    <!-- Branch filters will be added here -->
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-grid">
+    <div class="summary-card summary-income">
+      <h3>Income</h3>
+      <div class="amount" id="incomeTotal">₦0</div>
+    </div>
+    <div class="summary-card summary-expense">
+      <h3>Expenses</h3>
+      <div class="amount" id="expenseTotal">₦0</div>
+    </div>
+    <div class="summary-card summary-net">
+      <h3>Net</h3>
+      <div class="amount" id="netTotal">₦0</div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <input type="text" class="search-box" id="searchInput" placeholder="Search transactions or branches...">
+
+  <!-- Records List -->
+  <div id="recordsList">
+    <!-- Records will be loaded here -->
+  </div>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="empty-state" style="display: none;">
+    <div class="empty-icon">
+      <i class="ri-wallet-3-line"></i>
+    </div>
+    <h3>No transactions yet</h3>
+    <p>Start by adding your first income or expense</p>
+    <button class="add-first-btn" onclick="openModal()">
+      <i class="ri-add-line"></i> Add First Record
+    </button>
+  </div>
+</div>
+
+<!-- Floating Action Button -->
+<button class="fab" onclick="openModal()">
+  <i class="ri-add-line"></i>
+</button>
+
+<!-- Add/Edit Modal -->
+<div class="modal" id="recordModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Record</h2>
+      <button class="close-btn" onclick="closeModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+
+    <!-- Type Selector -->
+    <div class="type-selector">
+      <button class="type-btn type-income active" data-type="income">
+        <i class="ri-arrow-down-line"></i> Income
+      </button>
+      <button class="type-btn type-expense" data-type="expense">
+        <i class="ri-arrow-up-line"></i> Expense
+      </button>
+    </div>
+
+    <!-- Form -->
+    <div class="input-group">
+      <label for="recordItem">Description</label>
+      <input type="text" id="recordItem" placeholder="What's this for?">
+    </div>
+
+    <div class="input-group">
+      <label for="recordAmount">Amount (₦)</label>
+      <input type="number" id="recordAmount" placeholder="0.00" min="0" step="0.01">
+    </div>
+
+    <div class="input-group">
+      <label for="recordCategory">Category</label>
+      <select id="recordCategory">
+        <option value="sales">Sales</option>
+        <option value="services">Services</option>
+        <option value="freelance">Freelance</option>
+        <option value="salary">Salary</option>
+        <option value="investment">Investment</option>
+        <option value="gift">Gift</option>
+        <option value="food">Food & Dining</option>
+        <option value="transport">Transportation</option>
+        <option value="shopping">Shopping</option>
+        <option value="entertainment">Entertainment</option>
+        <option value="bills">Bills & Utilities</option>
+        <option value="health">Health</option>
+        <option value="education">Education</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label for="recordDate">Date</label>
+      <input type="date" id="recordDate">
+    </div>
+
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="save-btn" onclick="saveRecord()" id="saveBtn">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="index.html">
+    <i class="ri-home-5-line"></i>Home
+  </a>
+  <a href="statistics.html">
+    <i class="ri-bar-chart-2-line"></i>Stats
+  </a>
+  <a class="active">
+    <i class="ri-file-list-3-line"></i>Records
+  </a>
+  <a href="submit.html">
+    <i class="ri-add-circle-line"></i>Submit
+  </a>
+  <a href="settings.html">
+    <i class="ri-settings-3-line"></i>Settings
+  </a>
+</nav>
+
+<script>
+// ========================
+// FIREBASE CONFIGURATION
+// ========================
+const firebaseConfig = {
+    apiKey: "AIzaSyDIvNcmT05_MJcFvaYgp0EqWSzu-Ev8BNM",
+    authDomain: "smithyz-businesses.firebaseapp.com",
+    databaseURL: "https://smithyz-businesses-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "smithyz-businesses",
+    storageBucket: "smithyz-businesses.firebasestorage.app",
+    messagingSenderId: "38330156573",
+    appId: "1:38330156573:web:b703f614e4a630b27e28f4",
+    measurementId: "G-8Y8PK76PPX"
+};
+
+// Initialize Firebase
+let firebaseInitialized = false;
+let database;
+let allFirebaseTransactions = [];
+let branchFilter = 'all'; // 'all' or specific branch code
+
+// Initialize Firebase
+function initializeFirebase() {
+    try {
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        firebaseInitialized = true;
+        updateCloudStatus(true, "Connected to Cloud");
+        setupFirebaseListeners();
+        return true;
+    } catch (error) {
+        console.error("Firebase initialization error:", error);
+        updateCloudStatus(false, "Cloud Connection Failed");
+        return false;
+    }
+}
+
+// Update cloud status indicator
+function updateCloudStatus(isConnected, message) {
+    const indicator = document.getElementById('cloudIndicator');
+    const cloudIcon = document.getElementById('cloudIcon');
+    const cloudStatus = document.getElementById('cloudStatus');
+    const syncStatus = document.getElementById('syncStatus');
+    const syncIcon = document.getElementById('syncIcon');
+    
+    if (isConnected) {
+        indicator.className = "cloud-indicator cloud-online";
+        cloudIcon.className = "ri-cloud-line";
+        cloudStatus.textContent = message;
+        
+        syncStatus.className = "sync-status sync-online";
+        syncIcon.className = "ri-cloud-line";
+        syncStatus.innerHTML = `<i class="ri-cloud-line"></i> <span>${message}</span>`;
+    } else {
+        indicator.className = "cloud-indicator cloud-offline";
+        cloudIcon.className = "ri-cloud-off-line";
+        cloudStatus.textContent = message;
+        
+        syncStatus.className = "sync-status sync-offline";
+        syncIcon.className = "ri-cloud-off-line";
+        syncStatus.innerHTML = `<i class="ri-cloud-off-line"></i> <span>${message}</span>`;
+    }
+}
+
+// Setup Firebase listeners for ALL branch transactions
+function setupFirebaseListeners() {
+    if (!firebaseInitialized || !database) return;
+    
+    // Listen for connection state
+    const connectedRef = database.ref(".info/connected");
+    connectedRef.on("value", (snap) => {
+        if (snap.val() === true) {
+            updateCloudStatus(true, "Real-time Sync Active");
+        } else {
+            updateCloudStatus(false, "Cloud Offline - Using Local Data");
+        }
+    });
+    
+    // Listen for ALL transactions from ALL branches
+    const transactionsRef = database.ref('transactions');
+    transactionsRef.on('value', (snapshot) => {
+        allFirebaseTransactions = [];
+        
+        const data = snapshot.val();
+        if (data) {
+            // Process each branch
+            Object.keys(data).forEach(branchCode => {
+                const branchTrans = data[branchCode];
+                
+                // Process each transaction in the branch
+                Object.keys(branchTrans).forEach(transactionKey => {
+                    const transaction = branchTrans[transactionKey];
+                    transaction.branch = branchCode;
+                    transaction.id = transactionKey;
+                    transaction.date = transaction.timestamp || transaction.date || new Date().toISOString();
+                    transaction.source = 'firebase';
+                    
+                    allFirebaseTransactions.push(transaction);
+                });
+            });
+            
+            // Update records with new data
+            if (window.recordsManager) {
+                window.recordsManager.refresh();
+            }
+        }
+    });
+}
+
+// ========================
+// RECORDS MANAGER (ENHANCED FOR MULTI-BRANCH)
+// ========================
+class RecordsManager {
+  constructor() {
+    this.store = this.loadData();
+    this.currentFilter = 'today';
+    this.searchQuery = '';
+    this.editingIndex = null;
+    
+    this.categoryNames = {
+      'sales': 'Sales',
+      'services': 'Services',
+      'freelance': 'Freelance',
+      'salary': 'Salary',
+      'investment': 'Investment',
+      'gift': 'Gift',
+      'food': 'Food & Dining',
+      'transport': 'Transportation',
+      'shopping': 'Shopping',
+      'entertainment': 'Entertainment',
+      'bills': 'Bills & Utilities',
+      'health': 'Health',
+      'education': 'Education',
+      'other': 'Other'
+    };
+    
+    // Branch definitions - Same as dashboard
+    this.branches = {
+      'BR-01': { name: 'Bariga', color: 'bariga' },
+      'BR-02': { name: 'Berger', color: 'berger' },
+      'BR-03': { name: 'Ikotun', color: 'ikotun' },
+      'BR-04': { name: 'Ilupeju', color: 'ilupeju' },
+      'BR-05': { name: 'Odugunwa', color: 'odugunwa' },
+      'BR-06': { name: 'Ogudu', color: 'ogudu' },
+      'MAIN': { name: 'Main Dashboard', color: 'main' }
+    };
+    
+    this.init();
+  }
+  
+  loadData() {
+    try {
+      const saved = localStorage.getItem('dashboardData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        // Ensure we have the required structure
+        if (!data.transactions) data.transactions = [];
+        if (!data.products) data.products = {};
+        return data;
+      }
+    } catch (e) {
+      console.error('Error loading data:', e);
+    }
+    
+    // Default empty structure (matching statistics page)
+    return {
+      transactions: [],
+      products: {}
+    };
+  }
+  
+  saveData() {
+    localStorage.setItem('dashboardData', JSON.stringify(this.store));
+    // Dispatch storage event so statistics page updates
+    window.dispatchEvent(new Event('storage'));
+  }
+  
+  init() {
+    // Initialize Firebase
+    initializeFirebase();
+    
+    this.setupEventListeners();
+    this.renderBranchFilters();
+    this.render();
+    
+    // Auto-refresh every 5 seconds for real-time updates
+    setInterval(() => this.render(), 5000);
+  }
+  
+  setupEventListeners() {
+    // Filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        this.currentFilter = e.target.dataset.filter;
+        this.render();
+      });
+    });
+    
+    // Search input
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      this.searchQuery = e.target.value.toLowerCase();
+      this.render();
+    });
+    
+    // Type selector in modal
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+      });
+    });
+    
+    // Listen for storage changes (from statistics page or submit page)
+    window.addEventListener('storage', () => {
+      this.store = this.loadData();
+      this.render();
+    });
+  }
+  
+  renderBranchFilters() {
+    const branchFilterDiv = document.getElementById('branchFilter');
+    
+    const allBranches = [
+      { code: 'all', name: 'All Branches' },
+      { code: 'MAIN', name: 'Main Dashboard' },
+      { code: 'BR-01', name: 'Bariga' },
+      { code: 'BR-02', name: 'Berger' },
+      { code: 'BR-03', name: 'Ikotun' },
+      { code: 'BR-04', name: 'Ilupeju' },
+      { code: 'BR-05', name: 'Odugunwa' },
+      { code: 'BR-06', name: 'Ogudu' }
+    ];
+    
+    branchFilterDiv.innerHTML = allBranches.map(branch => `
+      <button class="branch-filter-btn ${branch.code === 'all' ? 'active' : ''}" 
+              data-branch="${branch.code}">
+        ${branch.name}
+      </button>
+    `).join('');
+    
+    // Add event listeners to branch filter buttons
+    document.querySelectorAll('.branch-filter-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        document.querySelectorAll('.branch-filter-btn').forEach(b => b.classList.remove('active'));
+        e.target.classList.add('active');
+        branchFilter = e.target.dataset.branch;
+        this.render();
+      });
+    });
+  }
+  
+  // Get ALL transactions (local + all branches from Firebase)
+  getAllTransactions() {
+    const localTransactions = this.store.transactions || [];
+    
+    // Add branch property to local transactions
+    const enhancedLocal = localTransactions.map(tx => ({
+      ...tx,
+      branch: 'MAIN',
+      source: 'local'
+    }));
+    
+    // Combine with Firebase transactions
+    const allTrans = [...enhancedLocal, ...allFirebaseTransactions];
+    
+    // Apply branch filter
+    if (branchFilter !== 'all') {
+      return allTrans.filter(tx => tx.branch === branchFilter);
+    }
+    
+    return allTrans;
+  }
+  
+  getFilteredTransactions() {
+    const allTrans = this.getAllTransactions();
+    const now = new Date();
+    
+    // Apply time filter
+    let filtered = allTrans.filter(transaction => {
+      const transactionDate = new Date(transaction.date || transaction.timestamp || now);
+      
+      switch(this.currentFilter) {
+        case 'today':
+          return this.isSameDay(transactionDate, now);
+        case 'week':
+          return this.isSameWeek(transactionDate, now);
+        case 'month':
+          return transactionDate.getMonth() === now.getMonth() && 
+                 transactionDate.getFullYear() === now.getFullYear();
+        case 'year':
+          return transactionDate.getFullYear() === now.getFullYear();
+        default: // 'all'
+          return true;
+      }
+    });
+    
+    // Apply search filter
+    if (this.searchQuery) {
+      filtered = filtered.filter(transaction => 
+        (transaction.item || '').toLowerCase().includes(this.searchQuery) ||
+        (transaction.productName || '').toLowerCase().includes(this.searchQuery) ||
+        (transaction.category || '').toLowerCase().includes(this.searchQuery) ||
+        (transaction.branch && this.branches[transaction.branch] && 
+         this.branches[transaction.branch].name.toLowerCase().includes(this.searchQuery))
+      );
+    }
+    
+    return filtered.sort((a, b) => {
+      const dateA = new Date(a.date || a.timestamp || 0);
+      const dateB = new Date(b.date || b.timestamp || 0);
+      return dateB - dateA; // Newest first
+    });
+  }
+  
+  isSameDay(date1, date2) {
+    return date1.getDate() === date2.getDate() &&
+           date1.getMonth() === date2.getMonth() &&
+           date1.getFullYear() === date2.getFullYear();
+  }
+  
+  isSameWeek(date1, date2) {
+    const oneDay = 24 * 60 * 60 * 1000;
+    const diffDays = Math.round(Math.abs((date1 - date2) / oneDay));
+    return diffDays <= 7;
+  }
+  
+  calculateSummary(transactions) {
+    let income = 0;
+    let expense = 0;
+    
+    transactions.forEach(transaction => {
+      const amount = Number(transaction.amount) || 0;
+      if (amount > 0) {
+        income += amount;
+      } else {
+        expense += Math.abs(amount);
+      }
+    });
+    
+    return { 
+      income, 
+      expense, 
+      net: income - expense 
+    };
+  }
+  
+  formatCurrency(amount) {
+    return '₦' + Number(amount).toLocaleString('en-NG', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
+  }
+  
+  formatDateTime(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now - date);
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    
+    let datePart;
+    if (diffDays === 0) datePart = 'Today';
+    else if (diffDays === 1) datePart = 'Yesterday';
+    else if (diffDays < 7) datePart = `${diffDays} days ago`;
+    else {
+      datePart = date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+      });
+    }
+    
+    const timePart = date.toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    
+    return {
+      date: datePart,
+      time: timePart,
+      fullDate: date.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+      })
+    };
+  }
+  
+  // Get branch information for a transaction
+  getBranchInfo(transaction) {
+    // Check if transaction has a branch property
+    if (transaction.branch && this.branches[transaction.branch]) {
+      return this.branches[transaction.branch];
+    }
+    
+    // Check if transaction has a source property (for main dashboard sales)
+    if (transaction.source === 'main' || transaction.source === 'local') {
+      return this.branches['MAIN'];
+    }
+    
+    // Default: no branch info
+    return null;
+  }
+  
+  render() {
+    const transactions = this.getFilteredTransactions();
+    const summary = this.calculateSummary(transactions);
+    
+    // Update summary
+    document.getElementById('incomeTotal').textContent = this.formatCurrency(summary.income);
+    document.getElementById('expenseTotal').textContent = this.formatCurrency(summary.expense);
+    document.getElementById('netTotal').textContent = this.formatCurrency(summary.net);
+    
+    // Update records list
+    const recordsList = document.getElementById('recordsList');
+    const emptyState = document.getElementById('emptyState');
+    
+    if (transactions.length === 0) {
+      recordsList.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+    
+    emptyState.style.display = 'none';
+    
+    recordsList.innerHTML = transactions.map((transaction, index) => {
+      const amount = Number(transaction.amount) || 0;
+      const isIncome = amount > 0;
+      const typeClass = isIncome ? 'record-income' : 'record-expense';
+      const categoryName = this.categoryNames[transaction.category] || transaction.category || 'Other';
+      const dateTime = this.formatDateTime(transaction.date || transaction.timestamp || new Date());
+      
+      // Get branch information
+      const branchInfo = this.getBranchInfo(transaction);
+      
+      // Get transaction name
+      const transactionName = transaction.item || transaction.productName || 'Untitled';
+      
+      // Format amount with appropriate sign
+      const formattedAmount = `${isIncome ? '+' : '-'}${this.formatCurrency(Math.abs(amount))}`;
+      
+      return `
+        <div class="record ${typeClass}">
+          <div class="record-header">
+            <div>
+              <div class="record-title">${transactionName}</div>
+              <span class="record-category">${categoryName}</span>
+              ${branchInfo ? `
+                <div class="record-source">
+                  <span class="branch-badge ${branchInfo.color}" title="${branchInfo.name} Branch">
+                    ${branchInfo.name} Branch
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+            <div class="record-amount">${formattedAmount}</div>
+          </div>
+          <div class="record-footer">
+            <div class="record-datetime">
+              <div class="record-date">
+                <i class="ri-calendar-line"></i> ${dateTime.fullDate}
+              </div>
+              <div class="record-time">
+                <i class="ri-time-line"></i> ${dateTime.time}
+              </div>
+            </div>
+            <div class="record-actions">
+              <button class="delete-btn" onclick="deleteTransaction('${transaction.id || index}', '${transaction.source || 'local'}')">
+                <i class="ri-delete-bin-2-line"></i> Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    
+    // Update sync status
+    if (firebaseInitialized) {
+      const totalTransactions = transactions.length;
+      const activeBranches = new Set(transactions.map(t => t.branch || 'MAIN')).size;
+      
+      const syncElement = document.getElementById('syncStatus');
+      syncElement.innerHTML = `
+        <i class="ri-cloud-line"></i> 
+        <span>${totalTransactions} records • ${activeBranches} branches</span>
+      `;
+    }
+  }
+  
+  addTransaction(item, amount, category) {
+    const isIncome = category === 'services' || amount > 0;
+    
+    // Use SAME structure as statistics page expects
+    const newTransaction = {
+      item: item,
+      amount: isIncome ? Math.abs(amount) : -Math.abs(amount),
+      category: category || (isIncome ? 'sales' : 'other'),
+      date: new Date().toISOString(),
+      // Also add ts for compatibility
+      ts: Date.now(),
+      // Mark as from main records page (not from a branch)
+      source: 'records'
+    };
+    
+    if (!this.store.transactions) this.store.transactions = [];
+    this.store.transactions.unshift(newTransaction);
+    this.saveData();
+    this.render();
+    
+    return newTransaction;
+  }
+  
+  deleteTransaction(transactionId, source) {
+    const password = prompt('Enter admin password to delete:');
+    if (password !== 'admin123') {
+      alert('Wrong password!');
+      return;
+    }
+    
+    if (source === 'firebase') {
+      // Delete from Firebase
+      if (firebaseInitialized && database) {
+        // We need to find which branch this transaction belongs to
+        const transaction = allFirebaseTransactions.find(t => t.id === transactionId);
+        if (transaction && transaction.branch) {
+          database.ref(`transactions/${transaction.branch}/${transactionId}`).remove()
+            .then(() => {
+              alert('Transaction deleted from cloud!');
+              this.render();
+            })
+            .catch(error => {
+              alert('Error deleting from cloud: ' + error.message);
+            });
+        }
+      }
+    } else {
+      // Delete from local storage
+      const index = parseInt(transactionId);
+      if (index >= 0 && index < this.store.transactions.length) {
+        this.store.transactions.splice(index, 1);
+        this.saveData();
+        this.render();
+        alert('Transaction deleted successfully!');
+      }
+    }
+  }
+}
+
+// Initialize the manager
+const recordsManager = new RecordsManager();
+
+// Global functions for modal
+function openModal() {
+  // Reset form
+  document.getElementById('recordItem').value = '';
+  document.getElementById('recordAmount').value = '';
+  document.getElementById('recordDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('recordCategory').value = 'sales';
+  
+  // Set modal title
+  document.getElementById('modalTitle').textContent = 'Add Record';
+  document.getElementById('saveBtn').textContent = 'Save Record';
+  recordsManager.editingIndex = null;
+  
+  // Show modal
+  document.getElementById('recordModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('recordModal').style.display = 'none';
+}
+
+function saveRecord() {
+  const item = document.getElementById('recordItem').value.trim();
+  const amount = parseFloat(document.getElementById('recordAmount').value);
+  const category = document.getElementById('recordCategory').value;
+  const date = document.getElementById('recordDate').value;
+  
+  if (!item || isNaN(amount) || amount <= 0) {
+    alert('Please enter a valid description and amount');
+    return;
+  }
+  
+  // Get type from selected button
+  const type = document.querySelector('.type-btn.active').dataset.type;
+  
+  // Adjust amount based on type
+  const adjustedAmount = type === 'expense' ? -Math.abs(amount) : Math.abs(amount);
+  
+  recordsManager.addTransaction(item, adjustedAmount, category);
+  closeModal();
+}
+
+function deleteTransaction(transactionId, source) {
+  recordsManager.deleteTransaction(transactionId, source);
+}
+</script>
+</body>
+</html>

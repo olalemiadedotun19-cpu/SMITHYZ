@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Your Branch • Owner Access</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase Integration -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: #121212;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        
+        .status-bar {
+            padding: 18px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .time {
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Main content area */
+        .content {
+            padding: 24px;
+        }
+        
+        /* Header styles */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        
+        /* Owner section - ABOVE branches */
+        .owner-section {
+            margin-bottom: 32px;
+        }
+        
+        .owner-option {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .owner-option:hover {
+            background: rgba(255, 215, 0, 0.08);
+            transform: translateY(-2px);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+        
+        .owner-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255, 215, 0, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 20px;
+            color: #FFD700;
+        }
+        
+        .owner-details {
+            flex: 1;
+        }
+        
+        .owner-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #FFD700;
+            margin-bottom: 4px;
+        }
+        
+        .owner-status {
+            font-size: 13px;
+            color: rgba(255, 215, 0, 0.7);
+            font-weight: 500;
+        }
+        
+        /* Form container (hidden by default) */
+        .form-container {
+            display: none;
+            animation: fadeIn 0.3s ease;
+            margin-bottom: 32px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Form styles */
+        .form-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        
+        .form-subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #aaa;
+        }
+        
+        .input-container {
+            position: relative;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #FFD700;
+            background: rgba(255, 255, 255, 0.07);
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+        }
+        
+        .form-btn {
+            width: 100%;
+            padding: 18px;
+            background: #FFD700;
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            margin-top: 24px;
+        }
+        
+        .form-btn:hover {
+            background: #FFC400;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .form-btn.secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            margin-top: 16px;
+        }
+        
+        .form-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .form-links {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .form-link {
+            color: #FFD700;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .form-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Branch list */
+        .branch-list-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #aaa;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .branch-list {
+            margin-bottom: 24px;
+        }
+        
+        .branch-item {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .branch-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .branch-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            font-size: 18px;
+            color: #888;
+        }
+        
+        .branch-details {
+            flex: 1;
+        }
+        
+        .branch-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        
+        .branch-code {
+            font-size: 13px;
+            color: #888;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Success message */
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px 24px;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(52, 199, 89, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            color: #34C759;
+            font-size: 32px;
+        }
+        
+        .success-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        
+        .success-text {
+            color: #888;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+        
+        .continue-btn {
+            padding: 16px 32px;
+            background: #34C759;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+        
+        .continue-btn:hover {
+            background: #2DAE4A;
+            transform: translateY(-2px);
+        }
+        
+        /* Firebase Status Indicator */
+        .firebase-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .status-online {
+            background: rgba(52, 199, 89, 0.2);
+            color: #34C759;
+            border: 1px solid rgba(52, 199, 89, 0.3);
+        }
+        
+        .status-offline {
+            background: rgba(255, 59, 48, 0.2);
+            color: #FF3B30;
+            border: 1px solid rgba(255, 59, 48, 0.3);
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #555;
+            font-size: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            letter-spacing: 0.5px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .app-container {
+                border-radius: 0;
+                max-width: 100%;
+            }
+            
+            body {
+                padding: 0;
+                background: #121212;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            .form-title {
+                font-size: 22px;
+            }
+            
+            .form-links {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Firebase Connection Status -->
+    <div id="firebaseStatus" class="firebase-status status-online">
+        <i class="fas fa-cloud"></i>
+        <span>Connecting to Cloud...</span>
+    </div>
+    
+    <div class="app-container">
+        <div class="status-bar">
+            <div class="time" id="currentTime">9:41</div>
+            <div class="signal">● ● ● ●</div>
+        </div>
+        
+        <div class="content">
+            <!-- Main Header -->
+            <div class="header">
+                <h1>Select Your Branch</h1>
+                <div class="subtitle">Choose your location or access owner dashboard</div>
+            </div>
+            
+            <!-- Owner Section (ABOVE branches) -->
+            <div class="owner-section">
+                <div class="owner-option" id="ownerOption">
+                    <div class="owner-icon">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="owner-details">
+                        <div class="owner-name">Business Owner</div>
+                        <div class="owner-status" id="ownerStatus">Access admin dashboard</div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: #FFD700;"></i>
+                </div>
+            </div>
+            
+            <!-- Registration Form (ONLY shown first time) -->
+            <div class="form-container" id="registrationForm">
+                <h2 class="form-title">Create Owner Account</h2>
+                <div class="form-subtitle">One-time setup for business owner access</div>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">Business Name</label>
+                        <div class="input-container">
+                            <input type="text" class="form-input" id="businessName" placeholder="Enter your business name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Owner Email</label>
+                        <div class="input-container">
+                            <input type="email" class="form-input" id="ownerEmail" placeholder="owner@business.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Create Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="ownerPassword" placeholder="Create a strong password" required>
+                            <button type="button" class="password-toggle" id="toggleRegisterPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confirm Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="confirmPassword" placeholder="Re-enter your password" required>
+                            <button type="button" class="password-toggle" id="toggleConfirmPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="form-btn" id="registerBtn">
+                        <span>Create Owner Account</span>
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Login Form (Shown when account exists) -->
+            <div class="form-container" id="loginForm">
+                <h2 class="form-title">Owner Login</h2>
+                <div class="form-subtitle">Enter your credentials to access admin dashboard</div>
+                
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-container">
+                            <input type="email" class="form-input" id="loginEmail" placeholder="owner@business.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" id="toggleLoginPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="form-btn" id="loginBtn">
+                        <span>Login to Dashboard</span>
+                        <i class="fas fa-sign-in-alt"></i>
+                    </button>
+                    
+                    <div class="form-links">
+                        <a class="form-link" id="forgotPasswordLink">Forgot Password?</a>
+                        <a class="form-link" id="changePasswordLink">Change Password</a>
+                        <a class="form-link" id="changeEmailLink">Change Email</a>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Forgot Password Form -->
+            <div class="form-container" id="forgotPasswordForm">
+                <h2 class="form-title">Reset Password</h2>
+                <div class="form-subtitle">Enter your email to reset your password</div>
+                
+                <form id="forgotPasswordFormElement">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-container">
+                            <input type="email" class="form-input" id="forgotEmail" placeholder="owner@business.com" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="form-btn" id="resetPasswordBtn">
+                        <span>Send Reset Instructions</span>
+                        <i class="fas fa-key"></i>
+                    </button>
+                    
+                    <button type="button" class="form-btn secondary" id="backToLoginFromForgot">
+                        <span>Back to Login</span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Change Password Form -->
+            <div class="form-container" id="changePasswordForm">
+                <h2 class="form-title">Change Password</h2>
+                <div class="form-subtitle">Update your password for security</div>
+                
+                <form id="changePasswordFormElement">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="currentPassword" placeholder="Enter current password" required>
+                            <button type="button" class="password-toggle" id="toggleCurrentPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="newPassword" placeholder="Enter new password" required>
+                            <button type="button" class="password-toggle" id="toggleNewPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="confirmNewPassword" placeholder="Re-enter new password" required>
+                            <button type="button" class="password-toggle" id="toggleConfirmNewPassword">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="form-btn" id="changePasswordBtn">
+                        <span>Update Password</span>
+                        <i class="fas fa-lock"></i>
+                    </button>
+                    
+                    <button type="button" class="form-btn secondary" id="cancelChangePassword">
+                        <span>Cancel</span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Change Email Form -->
+            <div class="form-container" id="changeEmailForm">
+                <h2 class="form-title">Change Email Address</h2>
+                <div class="form-subtitle">Update your email address for notifications</div>
+                
+                <form id="changeEmailFormElement">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <div class="input-container">
+                            <input type="password" class="form-input" id="currentPasswordForEmail" placeholder="Enter current password" required>
+                            <button type="button" class="password-toggle" id="toggleCurrentPasswordForEmail">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">New Email Address</label>
+                        <div class="input-container">
+                            <input type="email" class="form-input" id="newEmail" placeholder="Enter new email address" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Email</label>
+                        <div class="input-container">
+                            <input type="email" class="form-input" id="confirmNewEmail" placeholder="Re-enter new email address" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="form-btn" id="changeEmailBtn">
+                        <span>Update Email Address</span>
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                    
+                    <button type="button" class="form-btn secondary" id="cancelChangeEmail">
+                        <span>Cancel</span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Success message after registration -->
+            <div class="success-message" id="successMessage">
+                <div class="success-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h3 class="success-title" id="successTitle">Account Created!</h3>
+                <p class="success-text" id="successText">Your owner account has been successfully created. Please login with your credentials to access the dashboard.</p>
+                <button class="continue-btn" id="loginAfterRegistrationBtn">
+                    <span>Proceed to Login</span>
+                    <i class="fas fa-sign-in-alt"></i>
+                </button>
+            </div>
+            
+            <!-- Branch List (ALWAYS visible) -->
+            <div class="branch-list-title">Select Branch Location</div>
+            <div class="branch-list" id="branchList">
+                <!-- Branch items will be added here -->
+            </div>
+            
+            <!-- Firebase Setup Instructions -->
+            <div id="firebaseSetupGuide" style="display: none; background: rgba(255, 215, 0, 0.05); padding: 15px; border-radius: 12px; margin-top: 20px; border: 1px solid rgba(255, 215, 0, 0.2);">
+                <h3 style="color: #FFD700; font-size: 16px; margin-bottom: 10px;"><i class="fas fa-cloud"></i> Firebase Setup Required</h3>
+                <p style="color: #aaa; font-size: 14px; margin-bottom: 10px;">To enable cloud sync for all branches, you need to set up Firebase:</p>
+                <ol style="color: #ccc; font-size: 13px; padding-left: 20px; margin-bottom: 15px;">
+                    <li>Create free account at <a href="https://firebase.google.com" target="_blank" style="color: #FFD700;">firebase.google.com</a></li>
+                    <li>Create new project</li>
+                    <li>Enable Realtime Database</li>
+                    <li>Copy config and add below</li>
+                </ol>
+                <button id="setupFirebaseBtn" style="background: #FFD700; color: #000; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    <i class="fas fa-cloud-upload-alt"></i> Set Up Firebase Now
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div>Enterprise Portal • Branch Access System</div>
+            <div style="margin-top: 5px; font-size: 11px; color: #666;">Cloud Sync: <span id="syncStatus">Initializing...</span></div>
+        </div>
+    </div>
+
+    <script>
+        // ========================
+        // FIREBASE CONFIGURATION
+        // ========================
+        
+        // Replace with YOUR Firebase Config (You'll get this from Firebase Console)
+const firebaseConfig = {
+    apiKey: "AIzaSyDIvNcmT05_MJcFvaYgp0EqWSzu-Ev8BNM",
+    authDomain: "smithyz-businesses.firebaseapp.com",
+    databaseURL: "https://smithyz-businesses-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "smithyz-businesses",
+    storageBucket: "smithyz-businesses.firebasestorage.app",
+    messagingSenderId: "38330156573",
+    appId: "1:38330156573:web:b703f614e4a630b27e28f4",
+    measurementId: "G-8Y8PK76PPX"
+};
+        // Initialize Firebase
+        let firebaseInitialized = false;
+        let database;
+        
+        function initializeFirebase() {
+            try {
+                // Initialize Firebase
+                firebase.initializeApp(firebaseConfig);
+                database = firebase.database();
+                firebaseInitialized = true;
+                
+                // Update status
+                updateFirebaseStatus(true, "Connected to Cloud");
+                document.getElementById('syncStatus').textContent = "Connected";
+                document.getElementById('syncStatus').style.color = "#34C759";
+                
+                console.log("Firebase initialized successfully");
+                
+                // Initialize branches in Firebase if needed
+                initializeBranchesInFirebase();
+                
+            } catch (error) {
+                console.error("Firebase initialization error:", error);
+                updateFirebaseStatus(false, "Cloud Connection Failed");
+                document.getElementById('syncStatus').textContent = "Offline Mode";
+                document.getElementById('syncStatus').style.color = "#FF3B30";
+                
+                // Show setup guide
+                document.getElementById('firebaseSetupGuide').style.display = 'block';
+            }
+        }
+        
+        // Update Firebase connection status
+        function updateFirebaseStatus(isConnected, message) {
+            const statusElement = document.getElementById('firebaseStatus');
+            if (isConnected) {
+                statusElement.className = "firebase-status status-online";
+                statusElement.innerHTML = `<i class="fas fa-cloud"></i> <span>${message}</span>`;
+            } else {
+                statusElement.className = "firebase-status status-offline";
+                statusElement.innerHTML = `<i class="fas fa-cloud-slash"></i> <span>${message}</span>`;
+            }
+            statusElement.style.display = 'flex';
+        }
+        
+        // Initialize branches in Firebase
+        function initializeBranchesInFirebase() {
+            if (!firebaseInitialized) return;
+            
+            const branchesRef = database.ref('branches');
+            
+            branches.forEach(branch => {
+                // Check if branch exists in Firebase
+                branchesRef.child(branch.code).once('value', (snapshot) => {
+                    if (!snapshot.exists()) {
+                        // Create branch in Firebase
+                        branchesRef.child(branch.code).set({
+                            name: branch.name,
+                            code: branch.code,
+                            id: branch.id,
+                            icon: branch.icon,
+                            file: branch.file,
+                            created: new Date().toISOString(),
+                            status: 'active'
+                        }).then(() => {
+                            console.log(`Branch ${branch.name} added to Firebase`);
+                        });
+                    }
+                });
+            });
+        }
+        
+        // ========================
+        // EXISTING CODE (PRESERVED)
+        // ========================
+        
+        // Current time
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('currentTime').textContent = timeStr;
+        }
+        
+        updateTime();
+        setInterval(updateTime, 60000);
+        
+        // Check if owner account exists in localStorage
+        function checkOwnerAccount() {
+            return localStorage.getItem('businessOwnerAccount') !== null;
+        }
+        
+        // Get owner account
+        function getOwnerAccount() {
+            const account = localStorage.getItem('businessOwnerAccount');
+            return account ? JSON.parse(account) : null;
+        }
+        
+        // Save owner account
+        function saveOwnerAccount(account) {
+            localStorage.setItem('businessOwnerAccount', JSON.stringify(account));
+            
+            // Also save to Firebase if available
+            if (firebaseInitialized && database) {
+                const ownerRef = database.ref('owner');
+                ownerRef.set({
+                    businessName: account.businessName,
+                    email: account.email,
+                    createdAt: account.createdAt || new Date().toISOString(),
+                    lastLogin: new Date().toISOString()
+                }).catch(error => {
+                    console.log("Firebase owner save failed, using localStorage only");
+                });
+            }
+        }
+        
+        // Update owner status
+        function updateOwnerStatus() {
+            const ownerStatus = document.getElementById('ownerStatus');
+            if (checkOwnerAccount()) {
+                const account = getOwnerAccount();
+                ownerStatus.textContent = `Logged in as: ${account.email}`;
+            } else {
+                ownerStatus.textContent = "Create account to access dashboard";
+            }
+        }
+        
+        // Initialize
+        updateOwnerStatus();
+        
+        // Branch data with file mappings - ALL BRANCHES ARE ACTIVE NOW
+        const branches = [
+            { 
+                id: 'bariga', 
+                name: 'Bariga', 
+                code: 'BR-01', 
+                icon: 'fas fa-building',
+                file: 'bariga.html',
+                created: true
+            },
+            { 
+                id: 'ikotun', 
+                name: 'Ikotun', 
+                code: 'BR-03', 
+                icon: 'fas fa-store',
+                file: 'ikotun.html',
+                created: true
+            },
+            { 
+                id: 'odugunwa', 
+                name: 'Odugunwa', 
+                code: 'BR-05', 
+                icon: 'fas fa-university',
+                file: 'odugunwa.html',
+                created: true
+            },
+            { 
+                id: 'ogudu', 
+                name: 'Ogudu', 
+                code: 'BR-06', 
+                icon: 'fas fa-shopping-cart',
+                file: 'ogudu.html',
+                created: true
+            },
+            { 
+                id: 'berger', 
+                name: 'Berger', 
+                code: 'BR-02', 
+                icon: 'fas fa-warehouse',
+                file: 'berger.html',
+                created: true
+            },
+            { 
+                id: 'ilupeju', 
+                name: 'Ilupeju', 
+                code: 'BR-04', 
+                icon: 'fas fa-industry',
+                file: 'ilupeju.html',
+                created: true
+            }
+        ];
+        
+        // Render branches with real-time status
+        const branchList = document.getElementById('branchList');
+        
+        function renderBranches() {
+            branchList.innerHTML = '';
+            
+            branches.forEach(branch => {
+                const item = document.createElement('div');
+                item.className = `branch-item ${branch.id}`;
+                item.dataset.id = branch.id;
+                
+                // Check Firebase for branch status
+                let statusText = 'Active';
+                let statusColor = '#34C759';
+                
+                // Branch click - no authentication needed
+                item.addEventListener('click', () => {
+                    // Save branch info for the next page
+                    localStorage.setItem('currentBranch', JSON.stringify(branch));
+                    
+                    // Redirect to branch dashboard
+                    window.location.href = branch.file;
+                });
+                
+                item.innerHTML = `
+                    <div class="branch-icon">
+                        <i class="${branch.icon}"></i>
+                    </div>
+                    <div class="branch-details">
+                        <div class="branch-name">${branch.name}</div>
+                        <div class="branch-code">${branch.code} • <span style="color: ${statusColor}">${statusText}</span></div>
+                    </div>
+                    <i class="fas fa-chevron-right" style="color: ${statusColor};"></i>
+                `;
+                
+                branchList.appendChild(item);
+            });
+        }
+        
+        renderBranches();
+        
+        // View management
+        const views = {
+            ownerSection: document.querySelector('.owner-section'),
+            registration: document.getElementById('registrationForm'),
+            login: document.getElementById('loginForm'),
+            forgotPassword: document.getElementById('forgotPasswordForm'),
+            changePassword: document.getElementById('changePasswordForm'),
+            changeEmail: document.getElementById('changeEmailForm'),
+            success: document.getElementById('successMessage'),
+            branchList: document.querySelector('.branch-list-title')
+        };
+        
+        function showView(viewName) {
+            // Hide all form views
+            document.getElementById('registrationForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            document.getElementById('changePasswordForm').style.display = 'none';
+            document.getElementById('changeEmailForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'none';
+            
+            // Always show owner section and branch list
+            views.ownerSection.style.display = 'block';
+            views.branchList.style.display = 'block';
+            document.querySelector('.branch-list').style.display = 'block';
+            
+            // Show selected view
+            if (viewName === 'ownerSection') {
+                // Already showing
+            } else if (views[viewName]) {
+                views[viewName].style.display = 'block';
+            }
+        }
+        
+        // Owner option click
+        document.getElementById('ownerOption').addEventListener('click', function() {
+            if (checkOwnerAccount()) {
+                // Account exists, always show login form (NEVER auto-login)
+                showView('login');
+            } else {
+                // No account, show registration
+                showView('registration');
+            }
+        });
+        
+        // Password toggle functionality
+        function setupPasswordToggle(inputId, toggleId) {
+            const input = document.getElementById(inputId);
+            const toggle = document.getElementById(toggleId);
+            
+            if (toggle && input) {
+                toggle.addEventListener('click', function() {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+                });
+            }
+        }
+        
+        // Setup all password toggles
+        setupPasswordToggle('ownerPassword', 'toggleRegisterPassword');
+        setupPasswordToggle('confirmPassword', 'toggleConfirmPassword');
+        setupPasswordToggle('loginPassword', 'toggleLoginPassword');
+        setupPasswordToggle('currentPassword', 'toggleCurrentPassword');
+        setupPasswordToggle('newPassword', 'toggleNewPassword');
+        setupPasswordToggle('confirmNewPassword', 'toggleConfirmNewPassword');
+        setupPasswordToggle('currentPasswordForEmail', 'toggleCurrentPasswordForEmail');
+        
+        // Registration form submission
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const businessName = document.getElementById('businessName').value;
+            const email = document.getElementById('ownerEmail').value;
+            const password = document.getElementById('ownerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validation
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return;
+            }
+            
+            if (password.length < 8) {
+                alert('Password must be at least 8 characters long!');
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address!');
+                return;
+            }
+            
+            // Create owner account object (ONE ACCOUNT ONLY)
+            const ownerAccount = {
+                businessName: businessName,
+                email: email,
+                password: password,
+                createdAt: new Date().toISOString(),
+                isActive: true,
+                lastEmailUpdate: new Date().toISOString()
+            };
+            
+            // Save to localStorage
+            saveOwnerAccount(ownerAccount);
+            
+            // Update status
+            updateOwnerStatus();
+            
+            // Initialize branches in Firebase after registration
+            if (firebaseInitialized) {
+                initializeBranchesInFirebase();
+            }
+            
+            // Show success message (DO NOT AUTO-LOGIN)
+            document.getElementById('successTitle').textContent = 'Account Created!';
+            document.getElementById('successText').textContent = `Business owner account for ${businessName} has been created successfully. Please login with your credentials to access the dashboard.`;
+            showView('success');
+        });
+        
+        // Login after registration button
+        document.getElementById('loginAfterRegistrationBtn').addEventListener('click', function() {
+            showView('login');
+        });
+        
+        // Login form submission
+        document.getElementById('loginFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Get stored account
+            const storedAccount = getOwnerAccount();
+            
+            if (!storedAccount) {
+                alert('No owner account found. Please create an account first.');
+                showView('registration');
+                return;
+            }
+            
+            // Check credentials
+            if (email === storedAccount.email && password === storedAccount.password) {
+                // Successful login - NOW redirect to index.html (Main Dashboard)
+                window.location.href = 'index.html';
+            } else {
+                alert('Invalid email or password. Please try again.');
+            }
+        });
+        
+        // Forgot password link
+        document.getElementById('forgotPasswordLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            showView('forgotPassword');
+        });
+        
+        // Change password link
+        document.getElementById('changePasswordLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            showView('changePassword');
+        });
+        
+        // Change email link
+        document.getElementById('changeEmailLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            showView('changeEmail');
+        });
+        
+        // Back to login from forgot password
+        document.getElementById('backToLoginFromForgot').addEventListener('click', function() {
+            showView('login');
+        });
+        
+        // Forgot password form submission
+        document.getElementById('forgotPasswordFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('forgotEmail').value;
+            const storedAccount = getOwnerAccount();
+            
+            if (!storedAccount) {
+                alert('No owner account found. Please create an account first.');
+                showView('registration');
+                return;
+            }
+            
+            if (email === storedAccount.email) {
+                // In real app, you would send email with reset link
+                // For demo, show change password form with verification
+                showView('changePassword');
+                alert('Password reset instructions would be sent to your email. For this demo, you can change your password directly.');
+            } else {
+                alert('Email not found. Please enter the registered owner email.');
+            }
+        });
+        
+        // Change password form submission
+        document.getElementById('changePasswordFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmNewPassword = document.getElementById('confirmNewPassword').value;
+            
+            // Get stored account
+            const storedAccount = getOwnerAccount();
+            
+            // Verify current password
+            if (currentPassword !== storedAccount.password) {
+                alert('Current password is incorrect.');
+                return;
+            }
+            
+            // Validate new password
+            if (newPassword !== confirmNewPassword) {
+                alert('New passwords do not match!');
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                alert('New password must be at least 8 characters long!');
+                return;
+            }
+            
+            // Update password
+            storedAccount.password = newPassword;
+            storedAccount.lastPasswordUpdate = new Date().toISOString();
+            saveOwnerAccount(storedAccount);
+            
+            alert('Password updated successfully! Please login with your new password.');
+            showView('login');
+            
+            // Clear form
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+        });
+        
+        // Cancel change password
+        document.getElementById('cancelChangePassword').addEventListener('click', function() {
+            showView('login');
+            
+            // Clear form
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+        });
+        
+        // Change email form submission
+        document.getElementById('changeEmailFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPasswordForEmail').value;
+            const newEmail = document.getElementById('newEmail').value;
+            const confirmNewEmail = document.getElementById('confirmNewEmail').value;
+            
+            // Get stored account
+            const storedAccount = getOwnerAccount();
+            
+            // Verify current password
+            if (currentPassword !== storedAccount.password) {
+                alert('Current password is incorrect.');
+                return;
+            }
+            
+            // Validate new email
+            if (newEmail !== confirmNewEmail) {
+                alert('Email addresses do not match!');
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(newEmail)) {
+                alert('Please enter a valid email address!');
+                return;
+            }
+            
+            // Check if email is same as current
+            if (newEmail === storedAccount.email) {
+                alert('New email is the same as current email.');
+                return;
+            }
+            
+            // Update email
+            storedAccount.email = newEmail;
+            storedAccount.lastEmailUpdate = new Date().toISOString();
+            saveOwnerAccount(storedAccount);
+            
+            alert('Email address updated successfully! Please login with your new email.');
+            updateOwnerStatus();
+            showView('login');
+            
+            // Clear form and update login email field
+            document.getElementById('currentPasswordForEmail').value = '';
+            document.getElementById('newEmail').value = '';
+            document.getElementById('confirmNewEmail').value = '';
+            document.getElementById('loginEmail').value = newEmail;
+        });
+        
+        // Cancel change email
+        document.getElementById('cancelChangeEmail').addEventListener('click', function() {
+            showView('login');
+            
+            // Clear form
+            document.getElementById('currentPasswordForEmail').value = '';
+            document.getElementById('newEmail').value = '';
+            document.getElementById('confirmNewEmail').value = '';
+        });
+        
+        // Firebase setup button
+        document.getElementById('setupFirebaseBtn')?.addEventListener('click', function() {
+            window.open('https://firebase.google.com', '_blank');
+            alert('After creating your Firebase project, update the firebaseConfig object in the code with your credentials.');
+        });
+        
+        // Initialize with correct view
+        showView('ownerSection');
+        
+        // Pre-fill login email if account exists
+        if (checkOwnerAccount()) {
+            const account = getOwnerAccount();
+            document.getElementById('loginEmail').value = account.email;
+        }
+        
+        // Initialize Firebase on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            initializeFirebase();
+        });
+        
+        // Check for existing Firebase config
+        if (!firebaseConfig.apiKey.includes("AIzaSyBfBQH8sCmJbPQGg0GXw3Qm-0qN2NqQc3A")) {
+            // Config has been updated, initialize Firebase
+            initializeFirebase();
+        }
+        
+        // Monitor connection status
+        if (firebaseInitialized && database) {
+            const connectedRef = database.ref(".info/connected");
+            connectedRef.on("value", (snap) => {
+                if (snap.val() === true) {
+                    updateFirebaseStatus(true, "Cloud Connected");
+                    document.getElementById('syncStatus').textContent = "Online";
+                    document.getElementById('syncStatus').style.color = "#34C759";
+                } else {
+                    updateFirebaseStatus(false, "Cloud Offline");
+                    document.getElementById('syncStatus').textContent = "Offline Mode";
+                    document.getElementById('syncStatus').style.color = "#FF3B30";
+                }
+            });
+        }
+    </script>
+</body>
+</html>

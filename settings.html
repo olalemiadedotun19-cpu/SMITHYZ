@@ -1,0 +1,3551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SMITHYZ • Premium Settings</title>
+
+<!-- Premium Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+<!-- PDF Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<!-- Firebase Integration -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+
+<style>
+:root {
+  --primary: #4361ee;
+  --primary-dark: #3a56d4;
+  --primary-light: rgba(67, 97, 238, 0.1);
+  --secondary: #7209b7;
+  --accent: #00d4aa;
+  --success: #00c853;
+  --warning: #ffb300;
+  --danger: #ff3d71;
+  --info: #00b8d4;
+  --light: #ffffff;
+  --dark: #0f172a;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  --blur: blur(20px);
+  
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+  
+  --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --shadow-1: 0 2px 20px rgba(0, 0, 0, 0.05);
+  --shadow-2: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --shadow-3: 0 20px 60px rgba(0, 0, 0, 0.15);
+  --shadow-4: 0 40px 80px rgba(0, 0, 0, 0.2);
+  --shadow-5: 0 60px 120px rgba(0, 0, 0, 0.25);
+}
+
+/* Dark Theme Variables */
+.dark-theme {
+  --light: #0f172a;
+  --dark: #ffffff;
+  --gray-50: #0f172a;
+  --gray-100: #1e293b;
+  --gray-200: #334155;
+  --gray-300: #475569;
+  --gray-400: #64748b;
+  --gray-500: #94a3b8;
+  --gray-600: #cbd5e1;
+  --gray-700: #e2e8f0;
+  --gray-800: #f1f5f9;
+  --gray-900: #f8fafc;
+  
+  --glass-bg: rgba(15, 23, 42, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+}
+
+.dark-theme .bg-pattern {
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(67, 97, 238, 0.08) 0%, transparent 20%),
+    radial-gradient(circle at 90% 30%, rgba(114, 9, 183, 0.08) 0%, transparent 20%),
+    radial-gradient(circle at 50% 80%, rgba(0, 212, 170, 0.06) 0%, transparent 20%);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7ff 0%, #f0f4ff 50%, #eef2ff 100%);
+  color: var(--dark);
+  position: relative;
+  overflow-x: hidden;
+  padding: 0;
+  margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Background Effects */
+.bg-pattern {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 10% 20%, rgba(67, 97, 238, 0.05) 0%, transparent 20%),
+    radial-gradient(circle at 90% 30%, rgba(114, 9, 183, 0.05) 0%, transparent 20%),
+    radial-gradient(circle at 50% 80%, rgba(0, 212, 170, 0.04) 0%, transparent 20%);
+  z-index: -1;
+}
+
+/* Floating Particles Animation */
+.particles {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--primary);
+  border-radius: 50%;
+  animation: float 20s infinite linear;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(100vh) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.5;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-100px) translateX(100px);
+    opacity: 0;
+  }
+}
+
+/* Main Container */
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 16px 120px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Cloud Sync Indicator */
+.cloud-indicator {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-2);
+  z-index: 999;
+  border: 1px solid rgba(21, 87, 224, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.cloud-online {
+  color: var(--success);
+  border-color: rgba(16, 185, 129, 0.2);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.cloud-offline {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Firebase Status Card */
+.firebase-status-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-2);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.firebase-status-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.firebase-status-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.firebase-status-header i {
+  font-size: 24px;
+  color: var(--primary);
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary-light), rgba(67, 97, 238, 0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.firebase-status-header h3 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.firebase-status-header p {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-top: 2px;
+}
+
+.firebase-status-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.firebase-stat {
+  background: var(--glass-bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+
+.firebase-stat h4 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.firebase-stat .value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.firebase-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.firebase-btn {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.firebase-btn.primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: var(--shadow-2);
+}
+
+.firebase-btn.success {
+  background: linear-gradient(135deg, var(--success), #00b894);
+  color: white;
+  box-shadow: var(--shadow-2);
+}
+
+.firebase-btn.warning {
+  background: linear-gradient(135deg, var(--warning), #e6a100);
+  color: white;
+  box-shadow: var(--shadow-2);
+}
+
+.firebase-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-3);
+}
+
+/* Premium Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  padding-top: 12px;
+}
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  font-weight: 900;
+  box-shadow: var(--shadow-3);
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.logo:hover {
+  transform: rotate(15deg) scale(1.05);
+  box-shadow: var(--shadow-5);
+}
+
+.logo::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transform: rotate(45deg);
+  animation: shine 6s infinite linear;
+}
+
+@keyframes shine {
+  0% { transform: translateX(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) rotate(45deg); }
+}
+
+.header-text h1 {
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: gradientFlow 8s ease infinite;
+  margin-bottom: 4px;
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.header-text p {
+  font-size: 13px;
+  color: var(--gray-500);
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.header-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  font-size: 20px;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: var(--shadow-1);
+}
+
+.header-btn:hover {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: var(--shadow-3);
+  color: white;
+}
+
+/* Settings Categories (Main Menu) */
+.settings-categories {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.category-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-1);
+  transition: var(--transition);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-height: 180px;
+  position: relative;
+  overflow: hidden;
+}
+
+.category-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.category-card:hover::before {
+  transform: scaleX(1);
+}
+
+.category-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  box-shadow: var(--shadow-4);
+  border-color: var(--primary-light);
+}
+
+.category-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin-bottom: 16px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.category-card:nth-child(1) .category-icon {
+  background: linear-gradient(135deg, #4361ee, #3a56d4);
+  color: white;
+}
+
+.category-card:nth-child(2) .category-icon {
+  background: linear-gradient(135deg, #7209b7, #5a08a5);
+  color: white;
+}
+
+.category-card:nth-child(3) .category-icon {
+  background: linear-gradient(135deg, #00c853, #00b347);
+  color: white;
+}
+
+.category-card:nth-child(4) .category-icon {
+  background: linear-gradient(135deg, #ffb300, #e6a100);
+  color: white;
+}
+
+.category-card:nth-child(5) .category-icon {
+  background: linear-gradient(135deg, #00b8d4, #00a4c1);
+  color: white;
+}
+
+.category-card:nth-child(6) .category-icon {
+  background: linear-gradient(135deg, #64748b, #475569);
+  color: white;
+}
+
+.category-card:nth-child(7) .category-icon {
+  background: linear-gradient(135deg, #ff3d71, #ff2b63);
+  color: white;
+}
+
+.category-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--dark);
+  margin-bottom: 8px;
+}
+
+.category-card p {
+  font-size: 13px;
+  color: var(--gray-500);
+  line-height: 1.4;
+}
+
+/* Firebase Category Card (New) */
+.category-card.firebase {
+  grid-column: span 2;
+  min-height: 140px;
+  flex-direction: row;
+  text-align: left;
+  align-items: center;
+}
+
+.category-card.firebase .category-icon {
+  margin-bottom: 0;
+  margin-right: 16px;
+  flex-shrink: 0;
+}
+
+.category-card.firebase h3 {
+  font-size: 18px;
+}
+
+.category-card.firebase .firebase-status {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.category-card.firebase .firebase-status.online {
+  color: var(--success);
+}
+
+.category-card.firebase .firebase-status.offline {
+  color: var(--danger);
+}
+
+/* Settings Content (Hidden by default) */
+.settings-content {
+  display: none;
+  animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+@keyframes slideIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-content.active {
+  display: block;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 12px 20px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 20px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-1);
+}
+
+.back-btn:hover {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  transform: translateX(-4px) translateY(-2px);
+  box-shadow: var(--shadow-3);
+}
+
+.back-btn i {
+  font-size: 18px;
+}
+
+/* Settings Card Styles */
+.settings-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-2);
+  transition: var(--transition);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.settings-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.settings-card:hover {
+  box-shadow: var(--shadow-3);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.card-header i {
+  font-size: 24px;
+  color: var(--primary);
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary-light), rgba(67, 97, 238, 0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-header h2 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--dark);
+  letter-spacing: -0.2px;
+}
+
+.card-header p {
+  font-size: 14px;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+
+/* Theme Toggle */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  background: var(--gray-50);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  border: 1px solid var(--glass-border);
+}
+
+.theme-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.theme-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  transition: var(--transition);
+}
+
+.theme-toggle:hover .theme-icon {
+  transform: rotate(15deg);
+}
+
+.theme-text h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.theme-text p {
+  font-size: 14px;
+  color: var(--gray-500);
+}
+
+.toggle-switch {
+  position: relative;
+  width: 64px;
+  height: 32px;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--gray-300);
+  transition: var(--transition);
+  border-radius: 34px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 4px;
+  bottom: 4px;
+  background: white;
+  transition: var(--transition);
+  border-radius: 50%;
+  box-shadow: var(--shadow-2);
+}
+
+input:checked + .toggle-slider {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+
+input:checked + .toggle-slider:before {
+  transform: translateX(32px);
+}
+
+.theme-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.theme-option {
+  padding: 20px 12px;
+  border-radius: var(--radius-md);
+  background: var(--gray-50);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-option::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.theme-option.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+.theme-option i {
+  font-size: 28px;
+  margin-bottom: 12px;
+  display: block;
+  transition: var(--transition);
+}
+
+.theme-option:hover i {
+  transform: scale(1.1);
+}
+
+.theme-option.light i {
+  color: var(--warning);
+}
+
+.theme-option.dark i {
+  color: var(--dark);
+}
+
+.theme-option.auto i {
+  color: var(--info);
+}
+
+.theme-option h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.theme-option p {
+  font-size: 12px;
+  color: var(--gray-500);
+}
+
+/* Form Elements */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group label i {
+  color: var(--primary);
+}
+
+.form-control {
+  width: 100%;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--gray-200);
+  background: var(--light);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dark);
+  transition: var(--transition);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-control::placeholder {
+  color: var(--gray-400);
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.form-row .form-group {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.btn {
+  padding: 16px 24px;
+  border-radius: var(--radius-md);
+  border: none;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: var(--shadow-3);
+}
+
+.btn-primary:hover {
+  box-shadow: var(--shadow-4);
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, var(--gray-200), var(--gray-300));
+  color: var(--gray-800);
+  box-shadow: var(--shadow-1);
+}
+
+.btn-secondary:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger), #ff6b9d);
+  color: white;
+  box-shadow: var(--shadow-3);
+}
+
+.btn-danger:hover {
+  box-shadow: var(--shadow-4);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--success), #00b894);
+  color: white;
+  box-shadow: var(--shadow-3);
+}
+
+.btn-success:hover {
+  box-shadow: var(--shadow-4);
+}
+
+.btn-logout {
+  background: linear-gradient(135deg, var(--dark), var(--gray-800));
+  color: white;
+  box-shadow: var(--shadow-3);
+  margin-top: 8px;
+}
+
+.btn-logout:hover {
+  background: linear-gradient(135deg, var(--danger), #ff6b9d);
+  box-shadow: var(--shadow-4);
+}
+
+/* Category Toggles */
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.category-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: var(--light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.category-toggle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.category-toggle.active::before {
+  opacity: 0.3;
+}
+
+.category-toggle.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+.category-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+.category-icon-sm {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  transition: var(--transition);
+}
+
+.category-toggle:hover .category-icon-sm {
+  transform: scale(1.1);
+}
+
+.category-toggle.food .category-icon-sm {
+  background: linear-gradient(135deg, rgba(255, 179, 0, 0.1), rgba(255, 179, 0, 0.2));
+  color: var(--warning);
+}
+
+.category-toggle.drink .category-icon-sm {
+  background: linear-gradient(135deg, rgba(67, 97, 238, 0.1), rgba(67, 97, 238, 0.2));
+  color: var(--primary);
+}
+
+.category-toggle.lodging .category-icon-sm {
+  background: linear-gradient(135deg, rgba(114, 9, 183, 0.1), rgba(114, 9, 183, 0.2));
+  color: var(--secondary);
+}
+
+.category-toggle.shortrest .category-icon-sm {
+  background: linear-gradient(135deg, rgba(0, 184, 212, 0.1), rgba(0, 184, 212, 0.2));
+  color: var(--info);
+}
+
+.category-info h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.category-info p {
+  font-size: 13px;
+  color: var(--gray-500);
+}
+
+/* Products List */
+.products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 8px;
+  margin-bottom: 20px;
+}
+
+.products-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.products-list::-webkit-scrollbar-track {
+  background: var(--gray-100);
+  border-radius: 10px;
+}
+
+.products-list::-webkit-scrollbar-thumb {
+  background: var(--gray-300);
+  border-radius: 10px;
+}
+
+.products-list::-webkit-scrollbar-thumb:hover {
+  background: var(--gray-400);
+}
+
+.product-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: var(--light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-1);
+  transition: var(--transition);
+  border-left: 4px solid var(--primary);
+}
+
+.product-item:hover {
+  transform: translateX(4px);
+  box-shadow: var(--shadow-2);
+}
+
+.product-info h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+}
+
+.product-info p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.product-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.product-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: var(--gray-100);
+  color: var(--gray-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.product-action-btn:hover {
+  background: var(--primary);
+  color: white;
+  transform: scale(1.1);
+}
+
+.product-action-btn.delete:hover {
+  background: var(--danger);
+  color: white;
+}
+
+/* Data Cards */
+.data-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.data-card {
+  background: var(--light);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow-2);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+}
+
+.data-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+.data-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-3);
+}
+
+.data-card i {
+  font-size: 32px;
+  color: var(--primary);
+  margin-bottom: 16px;
+  display: block;
+  transition: var(--transition);
+}
+
+.data-card:hover i {
+  transform: scale(1.1);
+}
+
+.data-card h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-card .value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.data-card.transactions .value {
+  color: var(--primary);
+}
+
+.data-card.balance .value {
+  color: var(--success);
+}
+
+/* Info Grid */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.info-item {
+  background: var(--light);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid var(--glass-border);
+  transition: var(--transition);
+}
+
+.info-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-2);
+}
+
+.info-item h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.info-item .value {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 88px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 12px 20px;
+  z-index: 1000;
+  max-width: 480px;
+  margin: 0 auto;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--gray-500);
+  font-size: 11px;
+  font-weight: 700;
+  transition: var(--transition);
+  position: relative;
+  padding: 12px;
+  border-radius: var(--radius-md);
+}
+
+.nav-item i {
+  font-size: 22px;
+  margin-bottom: 6px;
+  transition: var(--transition);
+}
+
+.nav-item.active {
+  color: var(--primary);
+  background: var(--primary-light);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-2);
+}
+
+.nav-item.active i {
+  color: var(--primary);
+  transform: scale(1.1);
+}
+
+.nav-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: linear-gradient(135deg, var(--danger), #ff6b9d);
+  color: white;
+  font-size: 10px;
+  font-weight: 900;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-2);
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--dark);
+  color: white;
+  padding: 16px 24px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  box-shadow: var(--shadow-4);
+  z-index: 1001;
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s;
+  max-width: 90%;
+  text-align: center;
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  min-width: 200px;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.toast.success {
+  background: linear-gradient(90deg, var(--success), #00b894);
+}
+
+.toast.error {
+  background: linear-gradient(90deg, var(--danger), #ff6b9d);
+}
+
+.toast.info {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-categories {
+  animation: fadeInUp 0.6s ease forwards;
+  opacity: 0;
+}
+
+.settings-content {
+  animation: fadeInUp 0.6s ease forwards;
+  opacity: 0;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .container {
+    padding: 16px 14px 120px;
+  }
+  
+  .settings-categories {
+    grid-template-columns: 1fr;
+  }
+  
+  .category-card.firebase {
+    grid-column: span 1;
+  }
+  
+  .categories-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .data-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .theme-preview {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-row {
+    flex-direction: column;
+  }
+  
+  .firebase-status-details {
+    grid-template-columns: 1fr;
+  }
+  
+  .firebase-actions {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+<!-- Cloud Sync Indicator -->
+<div id="cloudIndicator" class="cloud-indicator cloud-online">
+  <i class="ri-cloud-line" id="cloudIcon"></i>
+  <span id="cloudStatus">Initializing...</span>
+</div>
+
+<!-- Background Pattern -->
+<div class="bg-pattern"></div>
+
+<!-- Particles Animation -->
+<div class="particles" id="particles"></div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<div class="container">
+  <!-- Premium Header -->
+  <header class="header">
+    <div class="logo-container">
+      <div class="logo">S</div>
+      <div class="header-text">
+        <h1 id="pageTitle">Settings</h1>
+        <p id="pageSubtitle">Premium Control Center</p>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="header-btn" title="Export Data" onclick="exportData()">
+        <i class="ri-download-2-line"></i>
+      </button>
+      <button class="header-btn" title="Refresh" onclick="loadData()">
+        <i class="ri-refresh-line"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Settings Menu -->
+  <div class="settings-categories" id="mainMenu">
+    <div class="category-card" onclick="showSettings('appearance')">
+      <div class="category-icon">
+        <i class="ri-palette-line"></i>
+      </div>
+      <h3>Appearance</h3>
+      <p>Customize theme, colors, and layout</p>
+    </div>
+    
+    <div class="category-card" onclick="showSettings('security')">
+      <div class="category-icon">
+        <i class="ri-shield-keyhole-line"></i>
+      </div>
+      <h3>Security</h3>
+      <p>Passwords, access control, and admin</p>
+    </div>
+    
+    <div class="category-card" onclick="showSettings('firebase')">
+      <div class="category-icon">
+        <i class="ri-database-2-line"></i>
+      </div>
+      <h3>Firebase Cloud</h3>
+      <div class="firebase-status" id="firebaseMenuStatus">
+        <i class="ri-cloud-line"></i> Loading...
+      </div>
+      <p>Configure cloud sync and backup</p>
+    </div>
+    
+    <div class="category-card" onclick="showSettings('reset')">
+      <div class="category-icon">
+        <i class="ri-refresh-line"></i>
+      </div>
+      <h3>Auto Reset</h3>
+      <p>Configure automatic data management</p>
+    </div>
+    
+    <div class="category-card" onclick="showSettings('categories')">
+      <div class="category-icon">
+        <i class="ri-price-tag-3-line"></i>
+      </div>
+      <h3>Categories</h3>
+      <p>Manage product categories</p>
+    </div>
+    
+    <div class="category-card" onclick="showSettings('products')">
+      <div class="category-icon">
+        <i class="ri-shopping-bag-line"></i>
+      </div>
+      <h3>Products</h3>
+      <p>Add, edit, or remove products</p>
+    </div>
+    
+    <div class="category-card" onclick="showSettings('data')">
+      <div class="category-icon">
+        <i class="ri-server-line"></i>
+      </div>
+      <h3>Data & Backup</h3>
+      <p>Export, import, and manage data</p>
+    </div>
+    
+    <!-- Logout Card -->
+    <div class="category-card" onclick="logout()">
+      <div class="category-icon">
+        <i class="ri-logout-box-r-line"></i>
+      </div>
+      <h3>Logout</h3>
+      <p>Sign out and return to choice page</p>
+    </div>
+  </div>
+
+  <!-- Appearance Settings -->
+  <div class="settings-content" id="appearanceContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-palette-line"></i>
+        <div>
+          <h2>Appearance & Theme</h2>
+          <p>Customize your dashboard look and feel</p>
+        </div>
+      </div>
+      
+      <div class="theme-toggle">
+        <div class="theme-info">
+          <div class="theme-icon">
+            <i class="ri-moon-line"></i>
+          </div>
+          <div class="theme-text">
+            <h3>Dark Mode</h3>
+            <p>Switch between light and dark themes</p>
+          </div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="darkModeToggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div class="theme-preview">
+        <div class="theme-option light active" onclick="setTheme('light')">
+          <i class="ri-sun-line"></i>
+          <h4>Light</h4>
+          <p>Clean & bright</p>
+        </div>
+        <div class="theme-option dark" onclick="setTheme('dark')">
+          <i class="ri-moon-line"></i>
+          <h4>Dark</h4>
+          <p>Easy on eyes</p>
+        </div>
+        <div class="theme-option auto" onclick="setTheme('auto')">
+          <i class="ri-computer-line"></i>
+          <h4>Auto</h4>
+          <p>Follow system</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Settings -->
+  <div class="settings-content" id="firebaseContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="firebase-status-card">
+      <div class="firebase-status-header">
+        <i class="ri-database-2-line"></i>
+        <div>
+          <h3>Firebase Cloud Sync</h3>
+          <p>Real-time data synchronization</p>
+        </div>
+      </div>
+      
+      <div class="firebase-status-details">
+        <div class="firebase-stat">
+          <h4>Connection</h4>
+          <div class="value" id="firebaseConnection">Checking...</div>
+        </div>
+        <div class="firebase-stat">
+          <h4>Branch Count</h4>
+          <div class="value" id="firebaseBranches">0</div>
+        </div>
+        <div class="firebase-stat">
+          <h4>Transactions</h4>
+          <div class="value" id="firebaseTransactions">0</div>
+        </div>
+        <div class="firebase-stat">
+          <h4>Last Sync</h4>
+          <div class="value" id="firebaseLastSync">Never</div>
+        </div>
+      </div>
+      
+      <div class="firebase-actions">
+        <button class="firebase-btn primary" onclick="syncToFirebase()">
+          <i class="ri-refresh-line"></i> Sync Now
+        </button>
+        <button class="firebase-btn success" onclick="backupToFirebase()">
+          <i class="ri-upload-cloud-2-line"></i> Backup
+        </button>
+        <button class="firebase-btn warning" onclick="restoreFromFirebase()">
+          <i class="ri-download-cloud-2-line"></i> Restore
+        </button>
+        <button class="firebase-btn" style="background: var(--gray-200); color: var(--dark);" onclick="testFirebaseConnection()">
+          <i class="ri-wifi-line"></i> Test
+        </button>
+      </div>
+    </div>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-settings-3-line"></i>
+        <div>
+          <h2>Firebase Configuration</h2>
+          <p>Configure your Firebase project settings</p>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="firebaseApiKey"><i class="ri-key-2-line"></i>API Key</label>
+        <input type="text" id="firebaseApiKey" class="form-control" placeholder="Enter Firebase API Key" value="AIzaSyBfBQH8sCmJbPQGg0GXw3Qm-0qN2NqQc3A">
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firebaseAuthDomain">Auth Domain</label>
+          <input type="text" id="firebaseAuthDomain" class="form-control" placeholder="your-project.firebaseapp.com" value="your-business-hq.firebaseapp.com">
+        </div>
+        <div class="form-group">
+          <label for="firebaseProjectId">Project ID</label>
+          <input type="text" id="firebaseProjectId" class="form-control" placeholder="your-project-id" value="your-business-hq">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="firebaseDatabaseURL">Database URL</label>
+        <input type="text" id="firebaseDatabaseURL" class="form-control" placeholder="https://your-project.firebaseio.com" value="https://your-business-hq-default-rtdb.firebaseio.com">
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="firebaseStorageBucket">Storage Bucket</label>
+          <input type="text" id="firebaseStorageBucket" class="form-control" placeholder="your-project.appspot.com" value="your-business-hq.appspot.com">
+        </div>
+        <div class="form-group">
+          <label for="firebaseMessagingSenderId">Messaging Sender ID</label>
+          <input type="text" id="firebaseMessagingSenderId" class="form-control" placeholder="123456789012" value="123456789012">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="firebaseAppId">App ID</label>
+        <input type="text" id="firebaseAppId" class="form-control" placeholder="1:123456789012:web:abcdef123456" value="1:123456789012:web:abcdef123456">
+      </div>
+      
+      <button class="btn btn-primary" onclick="saveFirebaseConfig()">
+        <i class="ri-save-line"></i> Save Firebase Configuration
+      </button>
+      
+      <button class="btn btn-secondary" onclick="initializeFirebase()">
+        <i class="ri-play-circle-line"></i> Initialize Firebase
+      </button>
+      
+      <div style="margin-top: 20px; padding: 16px; background: var(--gray-50); border-radius: var(--radius-sm);">
+        <h4 style="color: var(--dark); margin-bottom: 8px; font-size: 14px; font-weight: 700;">
+          <i class="ri-information-line" style="color: var(--info); margin-right: 8px;"></i>
+          Firebase Setup Instructions
+        </h4>
+        <ol style="font-size: 13px; color: var(--gray-600); padding-left: 20px; line-height: 1.6;">
+          <li>Go to <a href="https://console.firebase.google.com/" target="_blank" style="color: var(--primary); font-weight: 600;">Firebase Console</a></li>
+          <li>Create a new project or select existing</li>
+          <li>Enable Realtime Database</li>
+          <li>Copy your project configuration</li>
+          <li>Paste values in the fields above</li>
+          <li>Click "Save Firebase Configuration"</li>
+          <li>Click "Initialize Firebase" to start sync</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Settings -->
+  <div class="settings-content" id="securityContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-shield-keyhole-line"></i>
+        <div>
+          <h2>Security & Admin</h2>
+          <p>Manage passwords and access control</p>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="currentPassword"><i class="ri-lock-line"></i>Current Password</label>
+        <input type="password" id="currentPassword" class="form-control" placeholder="Enter current password">
+      </div>
+      
+      <div class="form-group">
+        <label for="newPassword"><i class="ri-key-2-line"></i>New Password</label>
+        <input type="password" id="newPassword" class="form-control" placeholder="Enter new password">
+      </div>
+      
+      <div class="form-group">
+        <label for="confirmPassword"><i class="ri-key-2-line"></i>Confirm Password</label>
+        <input type="password" id="confirmPassword" class="form-control" placeholder="Confirm new password">
+      </div>
+      
+      <button class="btn btn-primary" onclick="updatePassword()">
+        <i class="ri-save-line"></i> Update Password
+      </button>
+    </div>
+  </div>
+
+  <!-- Auto Reset Settings -->
+  <div class="settings-content" id="resetContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-refresh-line"></i>
+        <div>
+          <h2>Auto Reset & Maintenance</h2>
+          <p>Configure automatic data management</p>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="resetHour"><i class="ri-time-line"></i>Reset Hour (0-23)</label>
+          <input type="number" id="resetHour" class="form-control" min="0" max="23" placeholder="6">
+        </div>
+        <button class="btn btn-secondary" onclick="saveResetHour()">
+          <i class="ri-save-line"></i> Save
+        </button>
+      </div>
+      
+      <div class="form-group">
+        <label>Auto Reset Daily</label>
+        <label class="toggle-switch" style="display: block; margin-top: 8px;">
+          <input type="checkbox" id="autoResetToggle">
+          <span class="toggle-slider"></span>
+        </label>
+        <p style="font-size: 13px; color: var(--gray-500); margin-top: 8px;">
+          When enabled, dashboard will reset balance and sales daily at the specified hour
+        </p>
+      </div>
+      
+      <div class="form-group">
+        <label for="resetPassword"><i class="ri-lock-password-line"></i>Manual Reset (Enter Password)</label>
+        <input type="password" id="resetPassword" class="form-control" placeholder="Enter admin password">
+        <button class="btn btn-danger" onclick="manualReset()" style="margin-top: 12px;">
+          <i class="ri-refresh-line"></i> Reset Dashboard Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories Settings -->
+  <div class="settings-content" id="categoriesContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-price-tag-3-line"></i>
+        <div>
+          <h2>Product Categories</h2>
+          <p>Enable or disable product categories</p>
+        </div>
+      </div>
+      
+      <div class="categories-grid">
+        <div class="category-toggle food active" onclick="toggleCategory('food')">
+          <div class="category-icon-sm">
+            <i class="ri-restaurant-line"></i>
+          </div>
+          <div class="category-info">
+            <h3>Food</h3>
+            <p>Restaurant items</p>
+          </div>
+        </div>
+        
+        <div class="category-toggle drink active" onclick="toggleCategory('drink')">
+          <div class="category-icon-sm">
+            <i class="ri-drinks-line"></i>
+          </div>
+          <div class="category-info">
+            <h3>Drinks</h3>
+            <p>Beverages</p>
+          </div>
+        </div>
+        
+        <div class="category-toggle lodging active" onclick="toggleCategory('lodging')">
+          <div class="category-icon-sm">
+            <i class="ri-hotel-line"></i>
+          </div>
+          <div class="category-info">
+            <h3>Lodging</h3>
+            <p>Room services</p>
+          </div>
+        </div>
+        
+        <div class="category-toggle shortrest active" onclick="toggleCategory('shortrest')">
+          <div class="category-icon-sm">
+            <i class="ri-moon-line"></i>
+          </div>
+          <div class="category-info">
+            <h3>Short Rest</h3>
+            <p>Temporary stays</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Products Settings -->
+  <div class="settings-content" id="productsContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-shopping-bag-line"></i>
+        <div>
+          <h2>Product Management</h2>
+          <p>Add, edit, or remove products</p>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productName"><i class="ri-box-3-line"></i>Product Name</label>
+          <input type="text" id="productName" class="form-control" placeholder="Enter product name">
+        </div>
+        <div class="form-group">
+          <label for="productPrice"><i class="ri-money-dollar-circle-line"></i>Price (₦)</label>
+          <input type="number" id="productPrice" class="form-control" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="productType"><i class="ri-list-settings-line"></i>Product Type</label>
+          <select id="productType" class="form-control">
+            <option value="sales">Sales</option>
+            <option value="services">Services</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="productCategory"><i class="ri-price-tag-3-line"></i>Category</label>
+          <select id="productCategory" class="form-control">
+            <option value="food">Food</option>
+            <option value="drink">Drink</option>
+            <option value="lodging">Lodging</option>
+            <option value="shortrest">Short Rest</option>
+          </select>
+        </div>
+      </div>
+      
+      <button class="btn btn-success" onclick="addProduct()">
+        <i class="ri-add-line"></i> Add Product
+      </button>
+      
+      <div class="products-list" id="productsList">
+        <!-- Products will be loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Management Settings -->
+  <div class="settings-content" id="dataContent">
+    <button class="back-btn" onclick="showMainMenu()">
+      <i class="ri-arrow-left-line"></i> Back to Settings
+    </button>
+    
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-server-line"></i>
+        <div>
+          <h2>Data Management</h2>
+          <p>Backup, restore, and manage your data</p>
+        </div>
+      </div>
+      
+      <div class="data-cards">
+        <div class="data-card transactions">
+          <i class="ri-file-list-3-line"></i>
+          <h3>Total Transactions</h3>
+          <div class="value" id="totalTransactions">0</div>
+        </div>
+        
+        <div class="data-card balance">
+          <i class="ri-wallet-3-line"></i>
+          <h3>Current Balance</h3>
+          <div class="value" id="currentBalance">₦0.00</div>
+        </div>
+      </div>
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <h3>Data Size</h3>
+          <div class="value" id="dataSize">0 KB</div>
+        </div>
+        <div class="info-item">
+          <h3>Last Backup</h3>
+          <div class="value" id="lastBackup">Never</div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label><i class="ri-calendar-2-line"></i>Export PDF Statement (Select Date Range)</label>
+        <div class="form-row">
+          <div class="form-group">
+            <label style="font-size: 12px;">From Date</label>
+            <input type="date" id="pdfDateFrom" class="form-control" value="">
+          </div>
+          <div class="form-group">
+            <label style="font-size: 12px;">To Date</label>
+            <input type="date" id="pdfDateTo" class="form-control" value="">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <button class="btn btn-primary" onclick="exportPDF()">
+              <i class="ri-file-pdf-line"></i> Export PDF Statement
+            </button>
+          </div>
+          <div class="form-group">
+            <button class="btn btn-secondary" onclick="quickExportPDF()">
+              <i class="ri-download-line"></i> All History
+            </button>
+          </div>
+        </div>
+        <p style="font-size: 13px; color: var(--gray-500); margin-top: 8px;">
+          Download professional bank-style PDF statements. Select date range or download all history.
+        </p>
+      </div>
+      
+      <button class="btn btn-secondary" onclick="exportData()">
+        <i class="ri-code-s-slash-line"></i> Export JSON Backup
+      </button>
+      
+      <div class="form-group">
+        <label for="importData"><i class="ri-upload-cloud-line"></i>Import Data (Paste JSON)</label>
+        <textarea id="importData" class="form-control" rows="4" placeholder="Paste dashboardData JSON here"></textarea>
+        <button class="btn btn-secondary" onclick="importData()">
+          <i class="ri-upload-line"></i> Import Data
+        </button>
+      </div>
+      
+      <div class="form-group">
+        <label for="clearPassword"><i class="ri-delete-bin-line"></i>Clear All Data (Enter Password)</label>
+        <input type="password" id="clearPassword" class="form-control" placeholder="Enter admin password">
+        <button class="btn btn-danger" onclick="clearAllData()">
+          <i class="ri-delete-bin-line"></i> Clear All Data
+        </button>
+      </div>
+    </div>
+    
+    <!-- Logout Card in Data Section -->
+    <div class="settings-card">
+      <div class="card-header">
+        <i class="ri-logout-box-r-line"></i>
+        <div>
+          <h2>Account & Session</h2>
+          <p>Manage your account and session</p>
+        </div>
+      </div>
+      
+      <button class="btn btn-logout" onclick="logout()">
+        <i class="ri-logout-box-r-line"></i> Logout & Return to Choice
+      </button>
+      
+      <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+        <p style="font-size: 14px; color: var(--gray-500); font-weight: 500;">
+          <i class="ri-shield-check-line" style="color: var(--success); margin-right: 8px;"></i>
+          SMITHYZ Dashboard • Premium Edition • © 2026
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item">
+    <i class="ri-home-5-line"></i>
+    Home
+  </a>
+  <a href="statistics.html" class="nav-item">
+    <i class="ri-bar-chart-2-line"></i>
+    Analytics
+  </a>
+  <a href="#" class="nav-item" onclick="window.location.href='index.html#add'">
+    <i class="ri-add-circle-line"></i>
+    Add
+  </a>
+  <a href="records.html" class="nav-item">
+    <i class="ri-file-list-3-line"></i>
+    Records
+  </a>
+  <a href="settings.html" class="nav-item active">
+    <i class="ri-settings-3-line"></i>
+    Settings
+  </a>
+</nav>
+
+<script>
+// ========================
+// FIREBASE CONFIGURATION
+// ========================
+let firebaseConfig = {
+    apiKey: "AIzaSyDIvNcmT05_MJcFvaYgp0EqWSzu-Ev8BNM",
+    authDomain: "smithyz-businesses.firebaseapp.com",
+    databaseURL: "https://smithyz-businesses-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "smithyz-businesses",
+    storageBucket: "smithyz-businesses.firebasestorage.app",
+    messagingSenderId: "38330156573",
+    appId: "1:38330156573:web:b703f614e4a630b27e28f4",
+    measurementId: "G-8Y8PK76PPX"
+};
+
+let firebaseInitialized = false;
+let database;
+let firebaseStatus = {
+  connected: false,
+  lastSync: null,
+  branchCount: 0,
+  transactionCount: 0
+};
+
+// Update cloud status indicator
+function updateCloudStatus(isConnected, message) {
+    const indicator = document.getElementById('cloudIndicator');
+    const cloudIcon = document.getElementById('cloudIcon');
+    const cloudStatus = document.getElementById('cloudStatus');
+    
+    if (isConnected) {
+        indicator.className = "cloud-indicator cloud-online";
+        cloudIcon.className = "ri-cloud-line";
+        cloudStatus.textContent = message;
+    } else {
+        indicator.className = "cloud-indicator cloud-offline";
+        cloudIcon.className = "ri-cloud-off-line";
+        cloudStatus.textContent = message;
+    }
+}
+
+// Update Firebase menu status
+function updateFirebaseMenuStatus(isConnected, message) {
+    const menuStatus = document.getElementById('firebaseMenuStatus');
+    if (!menuStatus) return;
+    
+    if (isConnected) {
+        menuStatus.className = "firebase-status online";
+        menuStatus.innerHTML = `<i class="ri-cloud-line"></i> ${message}`;
+    } else {
+        menuStatus.className = "firebase-status offline";
+        menuStatus.innerHTML = `<i class="ri-cloud-off-line"></i> ${message}`;
+    }
+}
+
+// Load Firebase config from localStorage
+function loadFirebaseConfig() {
+    try {
+        const saved = localStorage.getItem('firebaseConfig');
+        if (saved) {
+            const config = JSON.parse(saved);
+            firebaseConfig = config;
+            return config;
+        }
+    } catch (e) {
+        console.error('Error loading Firebase config:', e);
+    }
+    return firebaseConfig;
+}
+
+// Save Firebase config to localStorage
+function saveFirebaseConfigToStorage() {
+    localStorage.setItem('firebaseConfig', JSON.stringify(firebaseConfig));
+}
+
+// Initialize Firebase
+function initializeFirebase() {
+    try {
+        // Check if Firebase is already initialized
+        if (firebase.apps.length > 0) {
+            firebase.app().delete();
+        }
+        
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        firebaseInitialized = true;
+        
+        // Set up connection listener
+        const connectedRef = database.ref(".info/connected");
+        connectedRef.on("value", (snap) => {
+            if (snap.val() === true) {
+                updateCloudStatus(true, "Cloud Sync Active");
+                updateFirebaseMenuStatus(true, "Connected");
+                firebaseStatus.connected = true;
+                firebaseStatus.lastSync = new Date().toISOString();
+                updateFirebaseUI();
+            } else {
+                updateCloudStatus(false, "Cloud Offline");
+                updateFirebaseMenuStatus(false, "Offline");
+                firebaseStatus.connected = false;
+                updateFirebaseUI();
+            }
+        });
+        
+        // Load branch statistics
+        loadFirebaseStatistics();
+        
+        showToast('Firebase initialized successfully', 'success');
+        return true;
+    } catch (error) {
+        console.error("Firebase initialization error:", error);
+        updateCloudStatus(false, "Firebase Error");
+        updateFirebaseMenuStatus(false, "Error");
+        firebaseInitialized = false;
+        showToast('Firebase initialization failed: ' + error.message, 'error');
+        return false;
+    }
+}
+
+// Load Firebase statistics
+function loadFirebaseStatistics() {
+    if (!firebaseInitialized || !database) return;
+    
+    // Count branches
+    const branchesRef = database.ref('transactions');
+    branchesRef.once('value').then((snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+            firebaseStatus.branchCount = Object.keys(data).length;
+            let totalTransactions = 0;
+            
+            // Count transactions in each branch
+            Object.values(data).forEach(branch => {
+                if (branch) {
+                    totalTransactions += Object.keys(branch).length;
+                }
+            });
+            
+            firebaseStatus.transactionCount = totalTransactions;
+            updateFirebaseUI();
+        }
+    }).catch((error) => {
+        console.error("Error loading Firebase statistics:", error);
+    });
+}
+
+// Update Firebase UI elements
+function updateFirebaseUI() {
+    // Update connection status
+    const connectionElement = document.getElementById('firebaseConnection');
+    if (connectionElement) {
+        connectionElement.textContent = firebaseStatus.connected ? 'Connected' : 'Disconnected';
+        connectionElement.style.color = firebaseStatus.connected ? 'var(--success)' : 'var(--danger)';
+    }
+    
+    // Update branch count
+    const branchesElement = document.getElementById('firebaseBranches');
+    if (branchesElement) {
+        branchesElement.textContent = firebaseStatus.branchCount;
+    }
+    
+    // Update transaction count
+    const transactionsElement = document.getElementById('firebaseTransactions');
+    if (transactionsElement) {
+        transactionsElement.textContent = firebaseStatus.transactionCount;
+    }
+    
+    // Update last sync
+    const lastSyncElement = document.getElementById('firebaseLastSync');
+    if (lastSyncElement && firebaseStatus.lastSync) {
+        const date = new Date(firebaseStatus.lastSync);
+        lastSyncElement.textContent = date.toLocaleTimeString();
+    }
+}
+
+// Sync data to Firebase
+function syncToFirebase() {
+    if (!firebaseInitialized || !database) {
+        showToast('Firebase not initialized', 'error');
+        return;
+    }
+    
+    try {
+        // Get current data
+        const data = settings.getDataForFirebase();
+        
+        // Save to Firebase
+        const timestamp = Date.now();
+        database.ref('backup/mainDashboard/' + timestamp).set(data)
+            .then(() => {
+                firebaseStatus.lastSync = new Date().toISOString();
+                updateFirebaseUI();
+                showToast('Data synced to Firebase successfully', 'success');
+            })
+            .catch((error) => {
+                showToast('Error syncing to Firebase: ' + error.message, 'error');
+            });
+    } catch (error) {
+        showToast('Error preparing data for Firebase: ' + error.message, 'error');
+    }
+}
+
+// Backup data to Firebase
+function backupToFirebase() {
+    if (!firebaseInitialized || !database) {
+        showToast('Firebase not initialized', 'error');
+        return;
+    }
+    
+    const password = prompt('Enter admin password to backup to cloud:');
+    if (password !== settings.adminPassword && password !== settings.config.adminPassword) {
+        showToast('Invalid password', 'error');
+        return;
+    }
+    
+    syncToFirebase();
+}
+
+// Restore data from Firebase
+function restoreFromFirebase() {
+    if (!firebaseInitialized || !database) {
+        showToast('Firebase not initialized', 'error');
+        return;
+    }
+    
+    const password = prompt('Enter admin password to restore from cloud:');
+    if (password !== settings.adminPassword && password !== settings.config.adminPassword) {
+        showToast('Invalid password', 'error');
+        return;
+    }
+    
+    if (!confirm('This will overwrite your current data with the latest cloud backup. Continue?')) {
+        return;
+    }
+    
+    // Get latest backup
+    database.ref('backup/mainDashboard').orderByKey().limitToLast(1).once('value')
+        .then((snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                const latestKey = Object.keys(data)[0];
+                const backupData = data[latestKey];
+                
+                // Restore data
+                settings.restoreFromBackup(backupData);
+                showToast('Data restored from Firebase backup', 'success');
+            } else {
+                showToast('No backup found in Firebase', 'error');
+            }
+        })
+        .catch((error) => {
+            showToast('Error restoring from Firebase: ' + error.message, 'error');
+        });
+}
+
+// Test Firebase connection
+function testFirebaseConnection() {
+    if (!firebaseInitialized || !database) {
+        showToast('Firebase not initialized', 'error');
+        return;
+    }
+    
+    showToast('Testing Firebase connection...', 'info');
+    
+    // Try to write and read a test value
+    const testRef = database.ref('testConnection/' + Date.now());
+    const testData = { timestamp: Date.now(), test: 'connection test' };
+    
+    testRef.set(testData)
+        .then(() => {
+            return testRef.once('value');
+        })
+        .then((snapshot) => {
+            const data = snapshot.val();
+            if (data && data.test === 'connection test') {
+                // Clean up test data
+                testRef.remove();
+                showToast('Firebase connection test successful!', 'success');
+                loadFirebaseStatistics();
+            } else {
+                showToast('Firebase connection test failed', 'error');
+            }
+        })
+        .catch((error) => {
+            showToast('Firebase connection test failed: ' + error.message, 'error');
+        });
+}
+
+// Save Firebase configuration
+function saveFirebaseConfig() {
+    // Get values from form
+    firebaseConfig = {
+        apiKey: document.getElementById('firebaseApiKey').value.trim(),
+        authDomain: document.getElementById('firebaseAuthDomain').value.trim(),
+        databaseURL: document.getElementById('firebaseDatabaseURL').value.trim(),
+        projectId: document.getElementById('firebaseProjectId').value.trim(),
+        storageBucket: document.getElementById('firebaseStorageBucket').value.trim(),
+        messagingSenderId: document.getElementById('firebaseMessagingSenderId').value.trim(),
+        appId: document.getElementById('firebaseAppId').value.trim()
+    };
+    
+    // Validate config
+    if (!firebaseConfig.apiKey || !firebaseConfig.databaseURL) {
+        showToast('API Key and Database URL are required', 'error');
+        return;
+    }
+    
+    saveFirebaseConfigToStorage();
+    showToast('Firebase configuration saved', 'success');
+}
+
+// ========================
+// PREMIUM SETTINGS MANAGER (ENHANCED WITH FIREBASE)
+// ========================
+class PremiumSettings {
+  constructor() {
+    this.data = this.loadData();
+    this.config = this.loadConfig();
+    this.adminPassword = 'admin123';
+    
+    this.categoryNames = {
+      food: 'Food',
+      drink: 'Drinks',
+      lodging: 'Lodging',
+      shortrest: 'Short Rest'
+    };
+    
+    this.categoryIcons = {
+      food: 'ri-restaurant-line',
+      drink: 'ri-drinks-line',
+      lodging: 'ri-hotel-line',
+      shortrest: 'ri-moon-line'
+    };
+    
+    // Load Firebase config
+    loadFirebaseConfig();
+    
+    this.initialize();
+  }
+  
+  loadData() {
+    try {
+      const saved = localStorage.getItem('dashboardData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        data.transactions = data.transactions || [];
+        data.products = data.products || {
+          drink: [],
+          food: [],
+          lodging: [],
+          shortrest: []
+        };
+        data.balance = Number(data.balance || 0);
+        data.salesCount = Number(data.salesCount || 0);
+        data.autoReset = data.autoReset || false;
+        data.resetHour = data.resetHour || 6;
+        return data;
+      }
+    } catch (e) {
+      console.error('Error loading data:', e);
+    }
+    
+    return {
+      balance: 0,
+      salesCount: 0,
+      transactions: [],
+      autoReset: false,
+      resetHour: 6,
+      products: {
+        drink: [],
+        food: [],
+        lodging: [],
+        shortrest: []
+      }
+    };
+  }
+  
+  saveData() {
+    localStorage.setItem('dashboardData', JSON.stringify(this.data));
+    window.dispatchEvent(new Event('storage'));
+    
+    // Auto-sync to Firebase if connected
+    if (firebaseInitialized && firebaseStatus.connected) {
+      setTimeout(() => {
+        syncToFirebase();
+      }, 1000);
+    }
+  }
+  
+  loadConfig() {
+    try {
+      const saved = localStorage.getItem('appConfig');
+      if (saved) {
+        const config = JSON.parse(saved);
+        config.theme = config.theme || 'light';
+        return config;
+      }
+    } catch (e) {
+      console.error('Error loading config:', e);
+    }
+    
+    return {
+      theme: 'light',
+      adminPassword: 'admin123',
+      lastBackup: null
+    };
+  }
+  
+  saveConfig() {
+    localStorage.setItem('appConfig', JSON.stringify(this.config));
+    
+    // Auto-sync to Firebase if connected
+    if (firebaseInitialized && firebaseStatus.connected) {
+      setTimeout(() => {
+        syncToFirebase();
+      }, 1000);
+    }
+  }
+  
+  // Get data for Firebase backup
+  getDataForFirebase() {
+    return {
+      dashboardData: this.data,
+      appConfig: this.config,
+      backupTimestamp: new Date().toISOString(),
+      backupType: 'full',
+      version: '1.0'
+    };
+  }
+  
+  // Restore data from backup
+  restoreFromBackup(backupData) {
+    if (backupData.dashboardData) {
+      this.data = backupData.dashboardData;
+      localStorage.setItem('dashboardData', JSON.stringify(this.data));
+    }
+    
+    if (backupData.appConfig) {
+      this.config = backupData.appConfig;
+      localStorage.setItem('appConfig', JSON.stringify(this.config));
+    }
+    
+    // Reload settings
+    this.loadCurrentSettings();
+    this.renderDashboard();
+    this.applyTheme(this.config.theme);
+  }
+  
+  initialize() {
+    this.setupParticles();
+    this.setupEventListeners();
+    this.loadCurrentSettings();
+    this.loadSystemInfo();
+    this.renderDashboard();
+    this.applyTheme(this.config.theme);
+    this.setDefaultDates();
+    
+    // Initialize Firebase
+    setTimeout(() => {
+      initializeFirebase();
+    }, 1000);
+    
+    // Auto-refresh every 5 seconds
+    setInterval(() => {
+      this.data = this.loadData();
+      this.renderDashboard();
+      updateFirebaseUI();
+    }, 5000);
+    
+    // Initial animations
+    setTimeout(() => {
+      document.querySelector('.settings-categories').style.opacity = '1';
+      document.querySelector('.settings-categories').style.transform = 'translateY(0)';
+    }, 100);
+  }
+  
+  setupParticles() {
+    const particlesContainer = document.getElementById('particles');
+    const particleCount = 30;
+    
+    for (let i = 0; i < particleCount; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      
+      particle.style.left = `${Math.random() * 100}%`;
+      particle.style.top = `${Math.random() * 100}%`;
+      
+      const size = 2 + Math.random() * 4;
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      
+      const colors = ['#4361ee', '#7209b7', '#00d4aa', '#ff3d71'];
+      particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      
+      particle.style.animationDelay = `${Math.random() * 20}s`;
+      particle.style.animationDuration = `${15 + Math.random() * 10}s`;
+      
+      particlesContainer.appendChild(particle);
+    }
+  }
+  
+  setupEventListeners() {
+    // Theme toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    if (darkModeToggle) {
+      darkModeToggle.addEventListener('change', (e) => {
+        const theme = e.target.checked ? 'dark' : 'light';
+        this.setTheme(theme);
+      });
+    }
+    
+    // Auto reset toggle
+    const autoResetToggle = document.getElementById('autoResetToggle');
+    if (autoResetToggle) {
+      autoResetToggle.addEventListener('change', (e) => {
+        this.data.autoReset = e.target.checked;
+        this.saveData();
+        this.showToast(`Auto reset ${e.target.checked ? 'enabled' : 'disabled'}`, 'success');
+      });
+    }
+    
+    // Load current settings
+    this.loadCurrentSettings();
+  }
+  
+  setDefaultDates() {
+    const today = new Date();
+    const lastMonth = new Date();
+    lastMonth.setDate(today.getDate() - 30);
+    
+    const formatDate = (date) => {
+      return date.toISOString().split('T')[0];
+    };
+    
+    const dateFromInput = document.getElementById('pdfDateFrom');
+    const dateToInput = document.getElementById('pdfDateTo');
+    
+    if (dateFromInput && dateToInput) {
+      dateFromInput.value = formatDate(lastMonth);
+      dateToInput.value = formatDate(today);
+    }
+  }
+  
+  loadCurrentSettings() {
+    // Theme
+    const theme = this.config.theme || 'light';
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    if (darkModeToggle) {
+      darkModeToggle.checked = theme === 'dark';
+    }
+    this.setActiveThemeOption(theme);
+    
+    // Auto reset
+    const autoResetToggle = document.getElementById('autoResetToggle');
+    if (autoResetToggle) {
+      autoResetToggle.checked = this.data.autoReset || false;
+    }
+    
+    const resetHourInput = document.getElementById('resetHour');
+    if (resetHourInput) {
+      resetHourInput.value = this.data.resetHour || 6;
+    }
+    
+    // Categories
+    this.updateCategoryToggles();
+    
+    // Products list
+    this.renderProductsList();
+    
+    // Firebase config fields
+    this.populateFirebaseConfig();
+  }
+  
+  populateFirebaseConfig() {
+    const fields = [
+      'firebaseApiKey',
+      'firebaseAuthDomain',
+      'firebaseDatabaseURL',
+      'firebaseProjectId',
+      'firebaseStorageBucket',
+      'firebaseMessagingSenderId',
+      'firebaseAppId'
+    ];
+    
+    fields.forEach(fieldId => {
+      const element = document.getElementById(fieldId);
+      if (element) {
+        element.value = firebaseConfig[fieldId.replace('firebase', '').charAt(0).toLowerCase() + fieldId.slice(9)] || '';
+      }
+    });
+  }
+  
+  applyTheme(theme) {
+    if (theme === 'auto') {
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      theme = prefersDark ? 'dark' : 'light';
+    }
+    
+    if (theme === 'dark') {
+      document.body.classList.add('dark-theme');
+    } else {
+      document.body.classList.remove('dark-theme');
+    }
+  }
+  
+  setTheme(theme) {
+    this.config.theme = theme;
+    this.applyTheme(theme);
+    this.saveConfig();
+    this.setActiveThemeOption(theme);
+    this.showToast(`Theme set to ${theme}`, 'success');
+  }
+  
+  setActiveThemeOption(theme) {
+    document.querySelectorAll('.theme-option').forEach(option => {
+      option.classList.remove('active');
+    });
+    
+    if (theme === 'light') {
+      const lightOption = document.querySelector('.theme-option.light');
+      if (lightOption) lightOption.classList.add('active');
+    } else if (theme === 'dark') {
+      const darkOption = document.querySelector('.theme-option.dark');
+      if (darkOption) darkOption.classList.add('active');
+    } else {
+      const autoOption = document.querySelector('.theme-option.auto');
+      if (autoOption) autoOption.classList.add('active');
+    }
+  }
+  
+  updateCategoryToggles() {
+    Object.keys(this.categoryNames).forEach(category => {
+      const toggle = document.querySelector(`.category-toggle.${category}`);
+      if (toggle) {
+        const isActive = this.data.products[category] && this.data.products[category].length > 0;
+        toggle.classList.toggle('active', isActive);
+      }
+    });
+  }
+  
+  toggleCategory(category) {
+    const toggle = document.querySelector(`.category-toggle.${category}`);
+    const isActive = toggle.classList.contains('active');
+    
+    if (isActive) {
+      this.data.archivedProducts = this.data.archivedProducts || {};
+      this.data.archivedProducts[category] = this.data.products[category];
+      this.data.products[category] = [];
+      toggle.classList.remove('active');
+      this.showToast(`${this.categoryNames[category]} disabled`, 'info');
+    } else {
+      if (this.data.archivedProducts && this.data.archivedProducts[category]) {
+        this.data.products[category] = this.data.archivedProducts[category];
+        delete this.data.archivedProducts[category];
+      } else {
+        this.data.products[category] = [];
+      }
+      toggle.classList.add('active');
+      this.showToast(`${this.categoryNames[category]} enabled`, 'success');
+    }
+    
+    this.saveData();
+    this.renderProductsList();
+  }
+  
+  renderProductsList() {
+    const container = document.getElementById('productsList');
+    if (!container) return;
+    
+    let html = '';
+    
+    Object.keys(this.categoryNames).forEach(category => {
+      const products = this.data.products[category] || [];
+      
+      if (products.length > 0) {
+        html += `
+          <div style="margin: 16px 0 8px; font-weight: 700; color: var(--dark); font-size: 14px;">
+            ${this.categoryNames[category]}
+          </div>
+        `;
+        
+        products.forEach((product, index) => {
+          html += `
+            <div class="product-item">
+              <div class="product-info">
+                <h3>${product.name}</h3>
+                <p>${this.formatCurrency(product.price || 0)}</p>
+              </div>
+              <div class="product-actions">
+                <button class="product-action-btn delete" onclick="settings.deleteProduct('${category}', ${index})">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      }
+    });
+    
+    if (!html) {
+      html = `
+        <div style="text-align: center; padding: 40px 20px; color: var(--gray-500);">
+          <i class="ri-inbox-line" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+          <p>No products added yet</p>
+          <p style="font-size: 13px; margin-top: 8px;">Add your first product above</p>
+        </div>
+      `;
+    }
+    
+    container.innerHTML = html;
+  }
+  
+  deleteProduct(category, index) {
+    if (confirm('Are you sure you want to delete this product?')) {
+      this.data.products[category].splice(index, 1);
+      this.saveData();
+      this.renderProductsList();
+      this.showToast('Product deleted', 'success');
+    }
+  }
+  
+  addProduct() {
+    const nameInput = document.getElementById('productName');
+    const priceInput = document.getElementById('productPrice');
+    const typeSelect = document.getElementById('productType');
+    const categorySelect = document.getElementById('productCategory');
+    
+    if (!nameInput || !priceInput || !typeSelect || !categorySelect) return;
+    
+    const name = nameInput.value.trim();
+    const price = parseFloat(priceInput.value);
+    const type = typeSelect.value;
+    const category = categorySelect.value;
+    
+    if (!name) {
+      this.showToast('Please enter a product name', 'error');
+      return;
+    }
+    
+    if ((type === 'sales' || category === 'food' || category === 'drink') && (!price || price <= 0)) {
+      this.showToast('Please enter a valid price', 'error');
+      return;
+    }
+    
+    if (!this.data.products[category]) {
+      this.data.products[category] = [];
+    }
+    
+    const product = {
+      name: name,
+      price: type === 'services' && (category === 'lodging' || category === 'shortrest') ? (price || 0) : price
+    };
+    
+    this.data.products[category].push(product);
+    this.saveData();
+    
+    nameInput.value = '';
+    priceInput.value = '';
+    
+    this.renderProductsList();
+    this.updateCategoryToggles();
+    
+    this.showToast(`Added "${name}" to ${this.categoryNames[category]}`, 'success');
+  }
+  
+  updatePassword() {
+    const currentInput = document.getElementById('currentPassword');
+    const newInput = document.getElementById('newPassword');
+    const confirmInput = document.getElementById('confirmPassword');
+    
+    if (!currentInput || !newInput || !confirmInput) return;
+    
+    const current = currentInput.value;
+    const newPass = newInput.value;
+    const confirm = confirmInput.value;
+    
+    if (!current || !newPass || !confirm) {
+      this.showToast('Please fill all password fields', 'error');
+      return;
+    }
+    
+    if (current !== this.adminPassword && current !== this.config.adminPassword) {
+      this.showToast('Current password is incorrect', 'error');
+      return;
+    }
+    
+    if (newPass !== confirm) {
+      this.showToast('New passwords do not match', 'error');
+      return;
+    }
+    
+    if (newPass.length < 6) {
+      this.showToast('Password must be at least 6 characters', 'error');
+      return;
+    }
+    
+    this.config.adminPassword = newPass;
+    this.adminPassword = newPass;
+    this.saveConfig();
+    
+    currentInput.value = '';
+    newInput.value = '';
+    confirmInput.value = '';
+    
+    this.showToast('Password updated successfully', 'success');
+  }
+  
+  saveResetHour() {
+    const resetHourInput = document.getElementById('resetHour');
+    if (!resetHourInput) return;
+    
+    const hour = parseInt(resetHourInput.value);
+    
+    if (isNaN(hour) || hour < 0 || hour > 23) {
+      this.showToast('Please enter a valid hour (0-23)', 'error');
+      return;
+    }
+    
+    this.data.resetHour = hour;
+    this.saveData();
+    this.showToast(`Reset hour set to ${hour}:00`, 'success');
+  }
+  
+  manualReset() {
+    const resetPasswordInput = document.getElementById('resetPassword');
+    if (!resetPasswordInput) return;
+    
+    const password = resetPasswordInput.value;
+    
+    if (password !== this.adminPassword && password !== this.config.adminPassword) {
+      this.showToast('Invalid password', 'error');
+      return;
+    }
+    
+    if (confirm('Are you sure you want to reset the dashboard? This will clear balance and sales but keep transactions.')) {
+      this.data.balance = 0;
+      this.data.salesCount = 0;
+      
+      this.data.transactions.unshift({
+        item: 'Dashboard Reset',
+        amount: 0,
+        type: 'system',
+        category: 'system',
+        date: new Date().toISOString()
+      });
+      
+      this.saveData();
+      resetPasswordInput.value = '';
+      this.showToast('Dashboard reset successfully', 'success');
+    }
+  }
+  
+  exportData() {
+    const data = {
+      dashboardData: this.data,
+      appConfig: this.config,
+      exportDate: new Date().toISOString()
+    };
+    
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `smithyz-backup-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    this.config.lastBackup = new Date().toISOString();
+    this.saveConfig();
+    
+    this.showToast('JSON backup exported successfully', 'success');
+  }
+  
+  exportPDF() {
+    const dateFromInput = document.getElementById('pdfDateFrom');
+    const dateToInput = document.getElementById('pdfDateTo');
+    
+    if (!dateFromInput || !dateToInput) return;
+    
+    const dateFrom = new Date(dateFromInput.value);
+    const dateTo = new Date(dateToInput.value);
+    
+    if (!dateFromInput.value || !dateToInput.value) {
+      this.showToast('Please select both start and end dates', 'error');
+      return;
+    }
+    
+    if (dateFrom > dateTo) {
+      this.showToast('Start date must be before end date', 'error');
+      return;
+    }
+    
+    const filteredTransactions = this.data.transactions.filter(tx => {
+      const txDate = new Date(tx.date);
+      return txDate >= dateFrom && txDate <= dateTo;
+    });
+    
+    if (filteredTransactions.length === 0) {
+      this.showToast('No transactions found in the selected date range', 'error');
+      return;
+    }
+    
+    this.generatePDFStatement(filteredTransactions, dateFrom, dateTo);
+  }
+  
+  quickExportPDF() {
+    if (this.data.transactions.length === 0) {
+      this.showToast('No transactions found', 'error');
+      return;
+    }
+    
+    const now = new Date();
+    const firstTx = this.data.transactions.reduce((oldest, tx) => {
+      const txDate = new Date(tx.date);
+      return txDate < oldest ? txDate : oldest;
+    }, now);
+    
+    this.generatePDFStatement(this.data.transactions, firstTx, now);
+  }
+  
+  generatePDFStatement(transactions, dateFrom, dateTo) {
+    try {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('portrait', 'mm', 'a4');
+      
+      const formatDate = (date) => {
+        return date.toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+      };
+      
+      const formatTime = (date) => {
+        return date.toLocaleTimeString('en-GB', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      };
+      
+      const companyName = "SMITHYZ BUSINESS";
+      const companyAddress = "Premium Dashboard • Lagos, Nigeria";
+      const companyContact = "Contact: +234 800 000 0000";
+      const statementTitle = "TRANSACTION STATEMENT";
+      
+      const statementPeriod = `${formatDate(dateFrom)} - ${formatDate(dateTo)}`;
+      const generatedDate = new Date();
+      
+      const primaryColor = [67, 97, 238];
+      const darkColor = [15, 23, 42];
+      const successColor = [0, 200, 83];
+      const dangerColor = [255, 61, 113];
+      
+      // Header Section
+      doc.setFillColor(...primaryColor);
+      doc.rect(0, 0, 210, 40, 'F');
+      
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(24);
+      doc.setFont('helvetica', 'bold');
+      doc.text(companyName, 105, 20, { align: 'center' });
+      
+      doc.setFontSize(10);
+      doc.text(companyAddress, 105, 28, { align: 'center' });
+      doc.text(companyContact, 105, 33, { align: 'center' });
+      
+      // Statement Title
+      doc.setFillColor(245, 247, 255);
+      doc.rect(0, 40, 210, 15, 'F');
+      doc.setTextColor(...darkColor);
+      doc.setFontSize(16);
+      doc.setFont('helvetica', 'bold');
+      doc.text(statementTitle, 105, 49, { align: 'center' });
+      
+      // Statement Details
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      let yPosition = 65;
+      
+      doc.text(`Statement Period: ${statementPeriod}`, 20, yPosition);
+      doc.text(`Generated: ${formatDate(generatedDate)} ${formatTime(generatedDate)}`, 150, yPosition);
+      yPosition += 7;
+      
+      doc.text(`Account: Main Dashboard Account`, 20, yPosition);
+      doc.text(`Total Transactions: ${transactions.length}`, 150, yPosition);
+      yPosition += 7;
+      
+      const totalCredit = transactions
+        .filter(tx => tx.amount > 0)
+        .reduce((sum, tx) => sum + tx.amount, 0);
+      
+      const totalDebit = Math.abs(transactions
+        .filter(tx => tx.amount < 0)
+        .reduce((sum, tx) => sum + tx.amount, 0));
+      
+      const netAmount = totalCredit - totalDebit;
+      
+      doc.text(`Total Income: ${this.formatCurrency(totalCredit)}`, 20, yPosition);
+      doc.text(`Total Expenses: ${this.formatCurrency(totalDebit)}`, 150, yPosition);
+      yPosition += 7;
+      
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Net Balance: ${this.formatCurrency(netAmount)}`, 20, yPosition);
+      yPosition += 15;
+      
+      // Table Header
+      doc.setFillColor(240, 244, 255);
+      doc.rect(20, yPosition - 5, 170, 8, 'F');
+      doc.setTextColor(...darkColor);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      
+      doc.text('Date', 25, yPosition);
+      doc.text('Description', 55, yPosition);
+      doc.text('Category', 110, yPosition);
+      doc.text('Amount', 160, yPosition);
+      doc.text('Type', 185, yPosition);
+      
+      yPosition += 10;
+      
+      // Table Rows
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      
+      const sortedTransactions = [...transactions].sort((a, b) => 
+        new Date(b.date) - new Date(a.date)
+      );
+      
+      sortedTransactions.forEach((tx, index) => {
+        if (yPosition > 270) {
+          doc.addPage();
+          yPosition = 20;
+          
+          doc.setFillColor(...primaryColor);
+          doc.rect(0, 0, 210, 15, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(12);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`${companyName} - Transaction Statement (Continued)`, 105, 10, { align: 'center' });
+          yPosition += 20;
+        }
+        
+        if (index % 2 === 0) {
+          doc.setFillColor(250, 250, 252);
+          doc.rect(20, yPosition - 4, 170, 6, 'F');
+        }
+        
+        const txDate = new Date(tx.date);
+        const formattedDate = formatDate(txDate);
+        const formattedTime = formatTime(txDate);
+        
+        doc.setTextColor(...darkColor);
+        doc.text(formattedDate, 25, yPosition);
+        doc.text(formattedTime, 40, yPosition);
+        
+        const description = tx.item || 'Transaction';
+        const shortDesc = description.length > 25 ? description.substring(0, 22) + '...' : description;
+        doc.text(shortDesc, 55, yPosition);
+        
+        const category = tx.category ? tx.category.charAt(0).toUpperCase() + tx.category.slice(1) : 'General';
+        doc.text(category, 110, yPosition);
+        
+        if (tx.amount >= 0) {
+          doc.setTextColor(...successColor);
+          doc.text(this.formatCurrency(tx.amount), 160, yPosition);
+          doc.setTextColor(...darkColor);
+          doc.text('INCOME', 185, yPosition);
+        } else {
+          doc.setTextColor(...dangerColor);
+          doc.text(this.formatCurrency(tx.amount), 160, yPosition);
+          doc.setTextColor(...darkColor);
+          doc.text('EXPENSE', 185, yPosition);
+        }
+        
+        yPosition += 7;
+        
+        if (tx.branch || tx.source === 'records') {
+          doc.setFontSize(8);
+          doc.setTextColor(100, 116, 139);
+          const source = tx.branch ? `${tx.branch} Branch` : (tx.source === 'records' ? 'Manual Entry' : 'Main Dashboard');
+          doc.text(`Source: ${source}`, 55, yPosition);
+          yPosition += 4;
+          doc.setFontSize(9);
+        }
+        
+        yPosition += 2;
+      });
+      
+      // Summary Section
+      yPosition += 10;
+      doc.setDrawColor(...primaryColor);
+      doc.setLineWidth(0.5);
+      doc.line(20, yPosition, 190, yPosition);
+      yPosition += 10;
+      
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...darkColor);
+      doc.text('STATEMENT SUMMARY', 20, yPosition);
+      yPosition += 7;
+      
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Period Covered: ${statementPeriod}`, 20, yPosition);
+      doc.text(`Opening Balance: ${this.formatCurrency(0)}`, 120, yPosition);
+      yPosition += 6;
+      
+      doc.text(`Total Income Transactions: ${transactions.filter(tx => tx.amount > 0).length}`, 20, yPosition);
+      doc.text(`Total Income Amount: ${this.formatCurrency(totalCredit)}`, 120, yPosition);
+      yPosition += 6;
+      
+      doc.text(`Total Expense Transactions: ${transactions.filter(tx => tx.amount < 0).length}`, 20, yPosition);
+      doc.text(`Total Expense Amount: ${this.formatCurrency(totalDebit)}`, 120, yPosition);
+      yPosition += 6;
+      
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Closing Balance: ${this.formatCurrency(netAmount)}`, 20, yPosition);
+      yPosition += 15;
+      
+      // Footer
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100, 116, 139);
+      
+      const footerText = `This is an electronically generated statement from SMITHYZ Business Dashboard. ` +
+                       `For any discrepancies, please contact support within 30 days. ` +
+                       `Generated on ${formatDate(generatedDate)} at ${formatTime(generatedDate)}`;
+      
+      doc.text(footerText, 105, 285, { align: 'center', maxWidth: 180 });
+      
+      doc.text('Page 1 of 1', 195, 290, { align: 'right' });
+      
+      // Save PDF
+      const fileName = `Smithyz_Statement_${formatDate(dateFrom).replace(/ /g, '_')}_to_${formatDate(dateTo).replace(/ /g, '_')}.pdf`;
+      doc.save(fileName);
+      
+      this.showToast('PDF statement generated successfully', 'success');
+      
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      this.showToast('Error generating PDF. Please try again.', 'error');
+    }
+  }
+  
+  importData() {
+    const importDataTextarea = document.getElementById('importData');
+    if (!importDataTextarea) return;
+    
+    const json = importDataTextarea.value.trim();
+    
+    if (!json) {
+      this.showToast('Please paste JSON data', 'error');
+      return;
+    }
+    
+    try {
+      const data = JSON.parse(json);
+      
+      if (confirm('Import will replace current data. Continue?')) {
+        if (data.dashboardData) {
+          localStorage.setItem('dashboardData', JSON.stringify(data.dashboardData));
+          this.data = this.loadData();
+        }
+        
+        if (data.appConfig) {
+          localStorage.setItem('appConfig', JSON.stringify(data.appConfig));
+          this.config = this.loadConfig();
+        }
+        
+        importDataTextarea.value = '';
+        this.loadCurrentSettings();
+        this.renderDashboard();
+        
+        this.showToast('Data imported successfully', 'success');
+      }
+    } catch (e) {
+      this.showToast('Invalid JSON data', 'error');
+    }
+  }
+  
+  clearAllData() {
+    const clearPasswordInput = document.getElementById('clearPassword');
+    if (!clearPasswordInput) return;
+    
+    const password = clearPasswordInput.value;
+    
+    if (password !== this.adminPassword && password !== this.config.adminPassword) {
+      this.showToast('Invalid password', 'error');
+      return;
+    }
+    
+    if (confirm('Are you sure you want to clear ALL data? This cannot be undone!')) {
+      localStorage.removeItem('dashboardData');
+      localStorage.removeItem('appConfig');
+      
+      this.data = this.loadData();
+      this.config = this.loadConfig();
+      clearPasswordInput.value = '';
+      
+      this.loadCurrentSettings();
+      this.renderDashboard();
+      
+      this.showToast('All data cleared successfully', 'success');
+    }
+  }
+  
+  logout() {
+    if (confirm('Are you sure you want to logout? You will be returned to the choice page.')) {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('sessionToken');
+      
+      this.showToast('Logging out...', 'info');
+      
+      setTimeout(() => {
+        window.location.href = 'choice.html';
+      }, 1000);
+    }
+  }
+  
+  loadSystemInfo() {
+    // Browser info
+    const browser = this.getBrowserInfo();
+    
+    try {
+      localStorage.setItem('test', 'test');
+      localStorage.removeItem('test');
+    } catch (e) {
+      this.showToast('Local storage is full. Please clear some data.', 'error');
+    }
+  }
+  
+  getBrowserInfo() {
+    const userAgent = navigator.userAgent;
+    let browser = "Unknown";
+    
+    if (userAgent.indexOf("Chrome") > -1) {
+      browser = "Chrome";
+    } else if (userAgent.indexOf("Firefox") > -1) {
+      browser = "Firefox";
+    } else if (userAgent.indexOf("Safari") > -1) {
+      browser = "Safari";
+    } else if (userAgent.indexOf("Edge") > -1) {
+      browser = "Edge";
+    }
+    
+    return browser;
+  }
+  
+  formatCurrency(amount) {
+    return '₦' + Number(amount).toLocaleString('en-NG', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  
+  formatBytes(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  }
+  
+  renderDashboard() {
+    const totalTransactionsEl = document.getElementById('totalTransactions');
+    const currentBalanceEl = document.getElementById('currentBalance');
+    const dataSizeEl = document.getElementById('dataSize');
+    const lastBackupEl = document.getElementById('lastBackup');
+    
+    if (totalTransactionsEl) {
+      totalTransactionsEl.textContent = this.data.transactions.length;
+    }
+    
+    if (currentBalanceEl) {
+      currentBalanceEl.textContent = this.formatCurrency(this.data.balance);
+    }
+    
+    if (dataSizeEl) {
+      const dataSize = JSON.stringify(this.data).length + JSON.stringify(this.config).length;
+      dataSizeEl.textContent = this.formatBytes(dataSize);
+    }
+    
+    if (lastBackupEl) {
+      if (this.config.lastBackup) {
+        const lastBackup = new Date(this.config.lastBackup);
+        lastBackupEl.textContent = lastBackup.toLocaleDateString();
+      } else {
+        lastBackupEl.textContent = 'Never';
+      }
+    }
+  }
+  
+  showToast(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    
+    toast.textContent = message;
+    toast.className = `toast ${type}`;
+    
+    setTimeout(() => {
+      toast.classList.add('show');
+    }, 10);
+    
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  }
+}
+
+// Initialize settings
+const settings = new PremiumSettings();
+
+// Navigation Functions
+function showSettings(category) {
+  const mainMenu = document.getElementById('mainMenu');
+  if (mainMenu) {
+    mainMenu.style.display = 'none';
+  }
+  
+  const allContent = document.querySelectorAll('.settings-content');
+  allContent.forEach(content => {
+    content.classList.remove('active');
+    content.style.display = 'none';
+  });
+  
+  const contentId = category + 'Content';
+  const contentElement = document.getElementById(contentId);
+  if (contentElement) {
+    contentElement.style.display = 'block';
+    setTimeout(() => {
+      contentElement.classList.add('active');
+      contentElement.style.opacity = '1';
+      contentElement.style.transform = 'translateY(0)';
+    }, 10);
+  }
+  
+  const titles = {
+    appearance: 'Appearance',
+    security: 'Security',
+    firebase: 'Firebase Cloud',
+    reset: 'Auto Reset',
+    categories: 'Categories',
+    products: 'Products',
+    data: 'Data & Backup'
+  };
+  
+  const pageTitle = document.getElementById('pageTitle');
+  const pageSubtitle = document.getElementById('pageSubtitle');
+  
+  if (pageTitle && titles[category]) {
+    pageTitle.textContent = titles[category];
+  }
+  if (pageSubtitle) {
+    pageSubtitle.textContent = 'Settings Category';
+  }
+}
+
+function showMainMenu() {
+  const allContent = document.querySelectorAll('.settings-content');
+  allContent.forEach(content => {
+    content.classList.remove('active');
+    content.style.display = 'none';
+  });
+  
+  const mainMenu = document.getElementById('mainMenu');
+  if (mainMenu) {
+    mainMenu.style.display = 'grid';
+    setTimeout(() => {
+      mainMenu.style.opacity = '1';
+      mainMenu.style.transform = 'translateY(0)';
+    }, 10);
+  }
+  
+  const pageTitle = document.getElementById('pageTitle');
+  const pageSubtitle = document.getElementById('pageSubtitle');
+  
+  if (pageTitle) {
+    pageTitle.textContent = 'Settings';
+  }
+  if (pageSubtitle) {
+    pageSubtitle.textContent = 'Premium Control Center';
+  }
+  
+  settings.renderDashboard();
+  updateFirebaseUI();
+}
+
+function logout() {
+  settings.logout();
+}
+
+// Global functions for onclick handlers
+function setTheme(theme) {
+  settings.setTheme(theme);
+}
+
+function toggleCategory(category) {
+  settings.toggleCategory(category);
+}
+
+function addProduct() {
+  settings.addProduct();
+}
+
+function updatePassword() {
+  settings.updatePassword();
+}
+
+function saveResetHour() {
+  settings.saveResetHour();
+}
+
+function manualReset() {
+  settings.manualReset();
+}
+
+function exportData() {
+  settings.exportData();
+}
+
+function exportPDF() {
+  settings.exportPDF();
+}
+
+function quickExportPDF() {
+  settings.quickExportPDF();
+}
+
+function importData() {
+  settings.importData();
+}
+
+function clearAllData() {
+  settings.clearAllData();
+}
+
+// Listen for storage updates
+window.addEventListener('storage', () => {
+  settings.data = settings.loadData();
+  settings.config = settings.loadConfig();
+  settings.loadCurrentSettings();
+  settings.renderDashboard();
+});
+
+// Load data on page load
+function loadData() {
+  settings.data = settings.loadData();
+  settings.config = settings.loadConfig();
+  settings.loadCurrentSettings();
+  settings.renderDashboard();
+  settings.showToast('Data refreshed', 'success');
+}
+</script>
+</body>
+</html>

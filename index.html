@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SMITHYZ • Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+<!-- Firebase Integration -->
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+
+<style>
+:root {
+  --primary: #4361ee;
+  --primary-dark: #3a56d4;
+  --primary-light: rgba(67, 97, 238, 0.1);
+  --secondary: #7209b7;
+  --success: #00c853;
+  --warning: #ffb300;
+  --danger: #ff3d71;
+  --light: #ffffff;
+  --dark: #0f172a;
+  --gray-200: #e2e8f0;
+  --gray-400: #94a3b8;
+  --gray-500: #64748b;
+  --gray-700: #334155;
+  --radius-md: 16px;
+  --shadow-1: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --shadow-2: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
+  color: var(--dark);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 20px 16px 100px;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.brand h1 {
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+}
+
+.brand p {
+  font-size: 13px;
+  color: var(--gray-500);
+  font-weight: 600;
+}
+
+.menu-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: white;
+  border: none;
+  font-size: 24px;
+  color: var(--primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+}
+
+/* Balance Card */
+.balance-card {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-1);
+}
+
+.balance-label {
+  font-size: 14px;
+  color: var(--gray-500);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.balance-amount {
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--dark);
+  margin-bottom: 20px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.stat-box {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* Firebase Sync Status */
+.sync-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sync-online {
+  color: var(--success);
+}
+
+.sync-offline {
+  color: var(--danger);
+}
+
+/* Quick Actions */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.action-btn {
+  padding: 16px 12px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: white;
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.2s;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.action-btn i {
+  font-size: 20px;
+}
+
+.action-btn.primary {
+  background: var(--primary);
+  color: white;
+}
+
+.action-btn.success {
+  background: var(--success);
+  color: white;
+}
+
+.action-btn.danger {
+  background: var(--danger);
+  color: white;
+}
+
+.action-btn.warning {
+  background: var(--warning);
+  color: white;
+}
+
+.action-btn.nuclear {
+  background: #ff0000;
+  color: white;
+  border: 2px solid #ff0000;
+}
+
+/* Recent Transactions - FIXED WITH SCROLLING */
+.recent-card {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-1);
+  display: flex;
+  flex-direction: column;
+  height: 500px; /* Fixed height for the entire card */
+}
+
+.recent-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-shrink: 0; /* Prevent header from shrinking */
+}
+
+.recent-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.view-all {
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.transaction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1; /* Take remaining space */
+  overflow-y: auto; /* Enable vertical scrolling */
+  padding-right: 4px; /* Space for scrollbar */
+  max-height: calc(500px - 80px); /* Calculate height: card height - header height - padding */
+}
+
+/* Custom scrollbar styling */
+.transaction-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.transaction-list::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 10px;
+}
+
+.transaction-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.transaction-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 12px;
+  flex-shrink: 0; /* Prevent items from shrinking */
+  min-height: 80px; /* Minimum height for each transaction */
+}
+
+.transaction-info {
+  flex: 1;
+  min-width: 0; /* Allow text to wrap properly */
+}
+
+.transaction-info h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.transaction-info p {
+  font-size: 13px;
+  color: var(--gray-500);
+  margin-bottom: 4px;
+}
+
+.transaction-amount {
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0; /* Prevent amount from shrinking */
+  margin-left: 12px;
+}
+
+.transaction-item.sales .transaction-amount {
+  color: var(--success);
+}
+
+.transaction-item.services .transaction-amount {
+  color: var(--warning);
+}
+
+/* Branch Badge Styles */
+.transaction-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.branch-badge {
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch-badge::before {
+  content: '🏢';
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* Branch-specific badge colors */
+.branch-badge.bariga {
+  background: rgba(67, 97, 238, 0.15);
+  color: #4361ee;
+}
+
+.branch-badge.berger {
+  background: rgba(114, 9, 183, 0.15);
+  color: #7209b7;
+}
+
+.branch-badge.ikotun {
+  background: rgba(255, 59, 113, 0.15);
+  color: #ff3d71;
+}
+
+.branch-badge.ilupeju {
+  background: rgba(0, 200, 83, 0.15);
+  color: #00c853;
+}
+
+.branch-badge.odugunwa {
+  background: rgba(255, 179, 0, 0.15);
+  color: #ffb300;
+}
+
+.branch-badge.ogudu {
+  background: rgba(100, 116, 139, 0.15);
+  color: #64748b;
+}
+
+/* Modals */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h2 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--gray-500);
+  cursor: pointer;
+}
+
+/* Sale Modal Specific */
+.category-select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--gray-200);
+  background: white;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 20px;
+}
+
+.products-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.product-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.product-info h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.product-info p {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.quantity-input {
+  width: 100px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 2px solid var(--gray-200);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.quantity-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.confirm-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.cancel-btn {
+  background: #f1f5f9;
+  color: var(--gray-700);
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  padding: 16px 0;
+  border-top: 1px solid var(--gray-200);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  color: var(--gray-500);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 8px;
+}
+
+.nav-item i {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+/* Branch Summary */
+.branch-summary {
+  background: white;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-1);
+}
+
+.branch-summary h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--dark);
+  margin-bottom: 16px;
+}
+
+.branch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.branch-card {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.branch-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gray-700);
+  margin-bottom: 4px;
+}
+
+.branch-amount {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* No transactions message styling */
+.no-transactions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  color: #94a3b8;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.no-transactions i {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.no-transactions p {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Cloud Sync Indicator */
+.cloud-indicator {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: var(--shadow-1);
+  z-index: 999;
+}
+
+.cloud-online {
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
+.cloud-offline {
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+</style>
+</head>
+<body>
+<!-- Cloud Sync Indicator -->
+<div id="cloudIndicator" class="cloud-indicator cloud-online">
+  <i class="ri-cloud-line"></i>
+  <span>Loading...</span>
+</div>
+
+<div class="container">
+  <!-- Header -->
+  <header class="header">
+    <div class="brand">
+      <h1>SMITHYZ</h1>
+      <p>Business Dashboard</p>
+    </div>
+    <button class="menu-btn" onclick="openMenuModal()">
+      <i class="ri-menu-3-line"></i>
+    </button>
+  </header>
+
+  <!-- Balance Card -->
+  <div class="balance-card">
+    <div class="balance-label">Total Balance (All Branches)</div>
+    <div class="balance-amount" id="balance">₦0.00</div>
+    
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Today's Sales</div>
+        <div class="stat-value" id="salesCount">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Transactions</div>
+        <div class="stat-value" id="transactionsCount">0</div>
+      </div>
+    </div>
+    
+    <!-- Sync Status -->
+    <div class="sync-status">
+      <i class="ri-cloud-line" id="syncIcon"></i>
+      <span id="syncStatus">Connecting to Cloud...</span>
+    </div>
+  </div>
+
+  <!-- Branch Summary -->
+  <div class="branch-summary" id="branchSummary">
+    <h3>Branch Contributions (Today)</h3>
+    <div class="branch-grid" id="branchGrid">
+      <!-- Branch data will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button class="action-btn primary" onclick="openSaleModal()">
+      <i class="ri-shopping-cart-2-line"></i>
+      Add Sale
+    </button>
+    <button class="action-btn success" onclick="openServiceModal()">
+      <i class="ri-service-line"></i>
+      Add Service
+    </button>
+    <button class="action-btn danger" onclick="openPasswordModal('delete')">
+      <i class="ri-delete-bin-line"></i>
+      Delete Last
+    </button>
+  </div>
+
+  <!-- Recent Transactions - NOW SCROLLABLE -->
+  <div class="recent-card">
+    <div class="recent-header">
+      <h2>Recent Activity (All Branches)</h2>
+      <a href="records.html" class="view-all">View All</a>
+    </div>
+    
+    <div class="transaction-list" id="transactionList">
+      <!-- Transactions will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<!-- Sale Modal -->
+<div class="modal" id="saleModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Sale</h2>
+      <button class="close-btn" onclick="closeModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <select class="category-select" id="categorySelect" onchange="loadProducts()">
+      <option value="">-- Select Category --</option>
+      <option value="drink">Drinks</option>
+      <option value="food">Food</option>
+      <option value="lodging">Lodging</option>
+      <option value="shortrest">Short Rest</option>
+    </select>
+    
+    <div class="products-grid" id="productsGrid">
+      <!-- Products will be loaded here -->
+    </div>
+    
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+      <button class="confirm-btn" onclick="processSale()">Add Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password Modal -->
+<div class="modal" id="passwordModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="passwordTitle">Admin Authentication</h2>
+      <button class="close-btn" onclick="closePasswordModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <input type="password" class="category-select" id="passwordInput" placeholder="Enter admin password">
+    
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closePasswordModal()">Cancel</button>
+      <button class="confirm-btn" onclick="verifyPassword()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Menu Modal -->
+<div class="modal" id="menuModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Dashboard Menu</h2>
+      <button class="close-btn" onclick="closeMenuModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <button class="action-btn" onclick="openAdminModal()">
+        <i class="ri-add-circle-line"></i> Manage Products
+      </button>
+      <button class="action-btn" onclick="exportData()">
+        <i class="ri-download-line"></i> Export Data
+      </button>
+      <button class="action-btn warning" onclick="dailyReset()">
+        <i class="ri-refresh-line"></i> Reset Daily View
+      </button>
+      <button class="action-btn danger" onclick="openPasswordModal('reset')">
+        <i class="ri-delete-bin-7-line"></i> Full Reset Dashboard
+      </button>
+      <button class="action-btn nuclear" onclick="completeResetEverything()">
+        <i class="ri-nuclear-line"></i> Clear EVERYTHING
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Modal -->
+<div class="modal" id="adminModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add Product</h2>
+      <button class="close-btn" onclick="closeAdminModal()">
+        <i class="ri-close-line"></i>
+      </button>
+    </div>
+    
+    <select class="category-select" id="productCategory">
+      <option value="drink">Drinks</option>
+      <option value="food">Food</option>
+      <option value="lodging">Lodging</option>
+      <option value="shortrest">Short Rest</option>
+    </select>
+    
+    <input type="text" class="category-select" id="productName" placeholder="Product Name">
+    <input type="number" class="category-select" id="productPrice" placeholder="Price (₦)">
+    
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeAdminModal()">Cancel</button>
+      <button class="confirm-btn" onclick="addNewProduct()">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="#" class="nav-item active">
+    <i class="ri-home-5-line"></i>
+    Home
+  </a>
+  <a href="statistics.html" class="nav-item">
+    <i class="ri-bar-chart-2-line"></i>
+    Stats
+  </a>
+  <a href="#" class="nav-item" onclick="openSaleModal()">
+    <i class="ri-add-circle-line"></i>
+    Add
+  </a>
+  <a href="records.html" class="nav-item">
+    <i class="ri-file-list-3-line"></i>
+    Records
+  </a>
+  <a href="settings.html" class="nav-item">
+    <i class="ri-settings-3-line"></i>
+    Settings
+  </a>
+</nav>
+
+<script>
+// ========================
+// FIREBASE CONFIGURATION
+// ========================
+const firebaseConfig = {
+    apiKey: "AIzaSyDIvNcmT05_MJcFvaYgp0EqWSzu-Ev8BNM",
+    authDomain: "smithyz-businesses.firebaseapp.com",
+    databaseURL: "https://smithyz-businesses-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "smithyz-businesses",
+    storageBucket: "smithyz-businesses.firebasestorage.app",
+    messagingSenderId: "38330156573",
+    appId: "1:38330156573:web:b703f614e4a630b27e28f4",
+    measurementId: "G-8Y8PK76PPX"
+};
+
+// Initialize Firebase
+let firebaseInitialized = false;
+let database;
+let allBranchTransactions = [];
+let branchData = {};
+
+// Initialize Firebase
+function initializeFirebase() {
+    try {
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        firebaseInitialized = true;
+        updateCloudStatus(true, "Connected to Cloud");
+        setupFirebaseListeners();
+    } catch (error) {
+        console.error("Firebase initialization error:", error);
+        updateCloudStatus(false, "Cloud Connection Failed");
+    }
+}
+
+// Update cloud status indicator
+function updateCloudStatus(isConnected, message) {
+    const indicator = document.getElementById('cloudIndicator');
+    const syncStatus = document.getElementById('syncStatus');
+    const syncIcon = document.getElementById('syncIcon');
+    
+    if (isConnected) {
+        indicator.className = "cloud-indicator cloud-online";
+        indicator.innerHTML = `<i class="ri-cloud-line"></i> <span>${message}</span>`;
+        syncStatus.textContent = message;
+        syncStatus.className = "sync-online";
+        syncIcon.className = "ri-cloud-line";
+    } else {
+        indicator.className = "cloud-indicator cloud-offline";
+        indicator.innerHTML = `<i class="ri-cloud-off-line"></i> <span>${message}</span>`;
+        syncStatus.textContent = message;
+        syncStatus.className = "sync-offline";
+        syncIcon.className = "ri-cloud-off-line";
+    }
+}
+
+// Setup Firebase listeners for ALL branch transactions
+function setupFirebaseListeners() {
+    if (!firebaseInitialized) return;
+    
+    // Listen for connection state
+    const connectedRef = database.ref(".info/connected");
+    connectedRef.on("value", (snap) => {
+        if (snap.val() === true) {
+            updateCloudStatus(true, "Real-time Sync Active");
+        } else {
+            updateCloudStatus(false, "Cloud Offline - Using Local Data");
+        }
+    });
+    
+    // Listen for ALL transactions from ALL branches
+    const transactionsRef = database.ref('transactions');
+    transactionsRef.on('value', (snapshot) => {
+        allBranchTransactions = [];
+        branchData = {};
+        
+        const data = snapshot.val();
+        if (data) {
+            // Process each branch
+            Object.keys(data).forEach(branchCode => {
+                const branchTransactions = data[branchCode];
+                
+                // Calculate branch totals
+                let branchTotal = 0;
+                let branchTodayTotal = 0;
+                const today = dashboard.getTodayDate();
+                
+                // Process each transaction in the branch
+                Object.keys(branchTransactions).forEach(transactionKey => {
+                    const transaction = branchTransactions[transactionKey];
+                    transaction.branch = branchCode;
+                    transaction.id = transactionKey;
+                    transaction.date = transaction.timestamp || transaction.date || new Date().toISOString();
+                    
+                    allBranchTransactions.push(transaction);
+                    
+                    // Add to branch total
+                    branchTotal += parseFloat(transaction.amount || 0);
+                    
+                    // Add to today's total if transaction is from today
+                    const txDate = new Date(transaction.date).toDateString();
+                    if (txDate === today) {
+                        branchTodayTotal += parseFloat(transaction.amount || 0);
+                    }
+                });
+                
+                // Store branch data
+                branchData[branchCode] = {
+                    total: branchTotal,
+                    today: branchTodayTotal,
+                    count: Object.keys(branchTransactions).length
+                };
+            });
+            
+            // Sort transactions by date (newest first)
+            allBranchTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Update dashboard with real-time data
+            if (dashboard) {
+                dashboard.renderDashboard();
+            }
+        }
+    });
+}
+
+// ========================
+// DASHBOARD MANAGER (MODIFIED FOR FIREBASE)
+// ========================
+class DashboardManager {
+  constructor() {
+    this.data = this.loadData();
+    this.currentAction = null;
+    this.adminPassword = 'admin123';
+    
+    this.productCategories = {
+      drink: 'Drinks',
+      food: 'Food',
+      lodging: 'Lodging',
+      shortrest: 'Short Rest'
+    };
+    
+    // Branch definitions matching choice.html
+    this.branches = {
+      'BR-01': { name: 'Bariga', color: 'bariga' },
+      'BR-02': { name: 'Berger', color: 'berger' },
+      'BR-03': { name: 'Ikotun', color: 'ikotun' },
+      'BR-04': { name: 'Ilupeju', color: 'ilupeju' },
+      'BR-05': { name: 'Odugunwa', color: 'odugunwa' },
+      'BR-06': { name: 'Ogudu', color: 'ogudu' }
+    };
+    
+    // Daily reset tracking
+    this.dailyReset = {
+      isResetToday: false,
+      lastResetDate: this.getTodayDate()
+    };
+    
+    this.initialize();
+  }
+  
+  loadData() {
+    try {
+      const saved = localStorage.getItem('dashboardData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        // Ensure required structure
+        data.transactions = data.transactions || [];
+        data.products = data.products || {
+          drink: [
+            { name: 'Coke', price: 150 },
+            { name: 'Fanta', price: 150 },
+            { name: 'Sprite', price: 150 },
+            { name: 'Water', price: 100 }
+          ],
+          food: [
+            { name: 'Rice & Stew', price: 500 },
+            { name: 'Beans', price: 300 },
+            { name: 'Spaghetti', price: 400 }
+          ],
+          lodging: [
+            { name: 'Standard Room', price: 5000 },
+            { name: 'VIP Room', price: 10000 }
+          ],
+          shortrest: [
+            { name: '3 Hours Rest', price: 2000 },
+            { name: '6 Hours Rest', price: 3500 }
+          ]
+        };
+        data.balance = Number(data.balance || 0);
+        data.salesCount = Number(data.salesCount || 0);
+        return data;
+      }
+    } catch (e) {
+      console.error('Error loading data:', e);
+    }
+    
+    // Default structure with sample products
+    return {
+      balance: 0,
+      salesCount: 0,
+      transactions: [],
+      products: {
+        drink: [
+          { name: 'Coke', price: 150 },
+          { name: 'Fanta', price: 150 },
+          { name: 'Sprite', price: 150 },
+          { name: 'Water', price: 100 }
+        ],
+        food: [
+          { name: 'Rice & Stew', price: 500 },
+          { name: 'Beans', price: 300 },
+          { name: 'Spaghetti', price: 400 }
+        ],
+        lodging: [
+          { name: 'Standard Room', price: 5000 },
+          { name: 'VIP Room', price: 10000 }
+        ],
+        shortrest: [
+          { name: '3 Hours Rest', price: 2000 },
+          { name: '6 Hours Rest', price: 3500 }
+        ]
+      }
+    };
+  }
+  
+  saveData() {
+    localStorage.setItem('dashboardData', JSON.stringify(this.data));
+    window.dispatchEvent(new Event('storage'));
+  }
+  
+  // Get today's date string
+  getTodayDate() {
+    return new Date().toDateString();
+  }
+  
+  // Check if we need to auto-reset for new day
+  checkDailyReset() {
+    const today = this.getTodayDate();
+    if (this.dailyReset.lastResetDate !== today) {
+      this.dailyReset.lastResetDate = today;
+      this.dailyReset.isResetToday = false;
+      // Clear the daily reset timestamp if it's a new day
+      localStorage.removeItem('dailyResetTimestamp');
+    }
+  }
+  
+  initialize() {
+    // Load reset timestamp
+    const resetTimestamp = localStorage.getItem('dailyResetTimestamp');
+    if (resetTimestamp) {
+      const resetDate = new Date(resetTimestamp);
+      const today = new Date();
+      
+      // Check if reset was today
+      if (resetDate.toDateString() === today.toDateString()) {
+        this.dailyReset.isResetToday = true;
+        this.dailyReset.lastResetDate = today.toDateString();
+      } else {
+        // Reset was on a different day, clear it
+        localStorage.removeItem('dailyResetTimestamp');
+      }
+    }
+    
+    this.renderDashboard();
+    
+    // Auto-refresh every 5 seconds for real-time updates
+    setInterval(() => {
+      this.data = this.loadData();
+      this.renderDashboard();
+    }, 5000);
+  }
+  
+  formatCurrency(amount) {
+    return '₦' + Number(amount).toLocaleString('en-NG', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+  
+  formatDate(dateString) {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now - date);
+    const diffMinutes = Math.floor(diffTime / (1000 * 60));
+    const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+    
+    if (diffMinutes < 60) {
+      return `${diffMinutes}m ago`;
+    } else if (diffHours < 24) {
+      return `${diffHours}h ago`;
+    }
+    
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+  
+  // Get ALL transactions (local + all branches)
+  getAllTransactions() {
+    // Combine local transactions with branch transactions from Firebase
+    const allTransactions = [...this.data.transactions, ...allBranchTransactions];
+    
+    // Sort by date (most recent first)
+    return allTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+  }
+  
+  // Get only today's transactions (after last reset)
+  getDailyTransactions() {
+    const today = this.getTodayDate();
+    const allTransactions = this.getAllTransactions();
+    
+    // If no reset today, return all of today's transactions
+    if (!this.dailyReset.isResetToday) {
+      return allTransactions.filter(tx => {
+        const txDate = new Date(tx.date).toDateString();
+        return txDate === today;
+      });
+    }
+    
+    // If reset today, get the reset timestamp
+    const resetTime = this.getResetTimestamp();
+    if (!resetTime) {
+      return allTransactions.filter(tx => {
+        const txDate = new Date(tx.date).toDateString();
+        return txDate === today;
+      });
+    }
+    
+    // Return transactions after the reset time
+    return allTransactions.filter(tx => {
+      const txDate = new Date(tx.date);
+      return txDate > resetTime;
+    });
+  }
+  
+  // Get reset timestamp
+  getResetTimestamp() {
+    const saved = localStorage.getItem('dailyResetTimestamp');
+    return saved ? new Date(saved) : null;
+  }
+  
+  // Calculate total balance (local + all branches)
+  getTotalBalance() {
+    let total = this.data.balance;
+    
+    // Add branch totals from Firebase
+    if (branchData) {
+      Object.values(branchData).forEach(branch => {
+        total += branch.total || 0;
+      });
+    }
+    
+    return total;
+  }
+  
+  // Calculate total sales count (local + all branches)
+  getTotalSalesCount() {
+    let total = this.data.salesCount;
+    
+    // Count sales from branch transactions
+    allBranchTransactions.forEach(tx => {
+      if (tx.category === 'food' || tx.category === 'drink') {
+        total += parseInt(tx.quantity || 1);
+      }
+    });
+    
+    return total;
+  }
+  
+  // Calculate total transaction count (local + all branches)
+  getTotalTransactionCount() {
+    return this.data.transactions.length + allBranchTransactions.length;
+  }
+  
+  // Calculate daily branch contributions only
+  calculateDailyBranchContributions() {
+    const branchTotals = {};
+    const dailyTransactions = this.getDailyTransactions();
+    
+    // Initialize all branches with 0
+    Object.keys(this.branches).forEach(branchCode => {
+      branchTotals[branchCode] = 0;
+    });
+    
+    // Calculate totals from daily transactions
+    dailyTransactions.forEach(tx => {
+      if (tx.branch && this.branches[tx.branch]) {
+        branchTotals[tx.branch] += parseFloat(tx.amount || 0);
+      }
+    });
+    
+    return branchTotals;
+  }
+  
+  renderDashboard() {
+    // Check if we need to reset for new day
+    this.checkDailyReset();
+    
+    // Update balance (TOTAL from all branches)
+    document.getElementById('balance').textContent = this.formatCurrency(this.getTotalBalance());
+    
+    // Update sales count (total sales from all branches)
+    document.getElementById('salesCount').textContent = this.getTotalSalesCount();
+    document.getElementById('transactionsCount').textContent = this.getTotalTransactionCount();
+    
+    // Update branch contributions (daily only)
+    this.renderDailyBranchContributions();
+    
+    // Update recent transactions (daily only)
+    this.renderDailyTransactions();
+  }
+  
+  renderDailyBranchContributions() {
+    const branchTotals = this.calculateDailyBranchContributions();
+    const container = document.getElementById('branchGrid');
+    const branchSummary = document.getElementById('branchSummary');
+    
+    // Check if we have any branch transactions today
+    const hasBranchData = Object.values(branchTotals).some(total => total > 0);
+    
+    if (!hasBranchData) {
+      branchSummary.style.display = 'none';
+      return;
+    }
+    
+    branchSummary.style.display = 'block';
+    
+    let html = '';
+    Object.entries(branchTotals).forEach(([branchCode, total]) => {
+      if (total > 0) {
+        const branch = this.branches[branchCode];
+        html += `
+          <div class="branch-card">
+            <div class="branch-name">${branch.name}</div>
+            <div class="branch-amount">${this.formatCurrency(total)}</div>
+          </div>
+        `;
+      }
+    });
+    
+    container.innerHTML = html;
+  }
+  
+  renderDailyTransactions() {
+    const container = document.getElementById('transactionList');
+    const dailyTransactions = this.getDailyTransactions();
+    const transactions = dailyTransactions.slice(0, 15); // Show more transactions
+    
+    if (transactions.length === 0) {
+      container.innerHTML = `
+        <div class="no-transactions">
+          <i class="ri-wallet-3-line"></i>
+          <p>No transactions today</p>
+          <p style="font-size: 12px; margin-top: 8px; color: #94a3b8;">
+            ${this.dailyReset.isResetToday ? 'Reset completed. Add new transactions.' : 'Add your first sale to see it here'}
+          </p>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = transactions.map(tx => {
+      const isService = tx.category === 'services' || 
+                       tx.category === 'lodging' || 
+                       tx.category === 'shortrest';
+      const typeClass = isService ? 'services' : 'sales';
+      
+      // Check if transaction has a branch source
+      const hasBranch = tx.branch && this.branches[tx.branch];
+      const branchInfo = hasBranch ? this.branches[tx.branch] : null;
+      
+      // Get transaction details
+      const itemName = tx.item || tx.productName || 'Sale';
+      const amount = tx.amount || 0;
+      
+      return `
+        <div class="transaction-item ${typeClass}">
+          <div class="transaction-info">
+            <h3 title="${itemName}">${itemName}</h3>
+            <p>${this.formatDate(tx.date || new Date())}</p>
+            ${hasBranch ? `
+              <div class="transaction-source">
+                <span class="branch-badge ${branchInfo.color}" title="${branchInfo.name} Branch">
+                  ${branchInfo.name} Branch
+                </span>
+              </div>
+            ` : '<div style="font-size: 11px; color: #94a3b8;">Main Dashboard</div>'}
+          </div>
+          <div class="transaction-amount">
+            ${amount >= 0 ? '+' : ''}${this.formatCurrency(amount)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  // Perform daily reset (only affects daily view)
+  performDailyReset() {
+    this.dailyReset.isResetToday = true;
+    // Save the reset timestamp
+    localStorage.setItem('dailyResetTimestamp', new Date().toISOString());
+    // Update the display
+    this.renderDailyBranchContributions();
+    this.renderDailyTransactions();
+    
+    // Show confirmation
+    alert('Daily view has been reset. Branch contributions and transaction list are now cleared for today.\n\nAll historical data is preserved in Records.');
+  }
+  
+  // Method to manually reset daily view
+  manualDailyReset() {
+    if (confirm('Reset daily view? This will clear branch contributions and today\'s transaction list, but ALL historical data will remain in Records.')) {
+      this.performDailyReset();
+    }
+  }
+  
+  // Save a transaction to Firebase (for main dashboard sales)
+  saveToFirebase(transactionData) {
+    if (!firebaseInitialized || !database) {
+      console.log("Firebase not initialized, saving locally only");
+      return;
+    }
+    
+    // Save main dashboard transactions under "MAIN" branch
+    const transactionsRef = database.ref('transactions/MAIN');
+    const newTransactionRef = transactionsRef.push();
+    
+    transactionData.branch = 'MAIN';
+    transactionData.timestamp = new Date().toISOString();
+    transactionData.source = 'main_dashboard';
+    
+    newTransactionRef.set(transactionData)
+      .then(() => {
+        console.log("Transaction saved to Firebase");
+      })
+      .catch(error => {
+        console.error("Error saving to Firebase:", error);
+      });
+  }
+  
+  // Sale Modal Functions
+  openSaleModal() {
+    document.getElementById('modalTitle').textContent = 'Add Sale';
+    document.getElementById('saleModal').style.display = 'flex';
+    document.getElementById('categorySelect').value = '';
+    document.getElementById('productsGrid').innerHTML = '';
+  }
+  
+  openServiceModal() {
+    document.getElementById('modalTitle').textContent = 'Add Service';
+    document.getElementById('saleModal').style.display = 'flex';
+    document.getElementById('categorySelect').value = 'lodging';
+    this.loadProducts();
+  }
+  
+  closeModal() {
+    document.getElementById('saleModal').style.display = 'none';
+  }
+  
+  loadProducts() {
+    const category = document.getElementById('categorySelect').value;
+    const container = document.getElementById('productsGrid');
+    
+    if (!category) {
+      container.innerHTML = '<p style="text-align: center; color: #64748b;">Select a category first</p>';
+      return;
+    }
+    
+    const products = this.data.products[category] || [];
+    
+    if (products.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 20px; color: #64748b;">
+          <i class="ri-inbox-line" style="font-size: 32px; margin-bottom: 12px;"></i>
+          <p>No products in this category</p>
+          <button class="action-btn" onclick="openAdminModal()" style="margin-top: 12px;">
+            Add Products
+          </button>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = products.map(product => `
+      <div class="product-item">
+        <div class="product-info">
+          <h3>${product.name}</h3>
+          <p>${this.formatCurrency(product.price)} each</p>
+        </div>
+        <input type="number" 
+               class="quantity-input" 
+               data-product="${product.name}" 
+               data-price="${product.price}"
+               min="0" 
+               placeholder="Qty" 
+               value="0">
+      </div>
+    `).join('');
+  }
+  
+  processSale() {
+    const category = document.getElementById('categorySelect').value;
+    
+    if (!category) {
+      alert('Please select a category first!');
+      return;
+    }
+    
+    const quantityInputs = document.querySelectorAll('.quantity-input');
+    let saleMade = false;
+    let totalAmount = 0;
+    let totalQuantity = 0;
+    let transactionDetails = [];
+    
+    quantityInputs.forEach(input => {
+      const quantity = parseInt(input.value) || 0;
+      
+      if (quantity > 0) {
+        const productName = input.dataset.product;
+        const productPrice = parseFloat(input.dataset.price);
+        const amount = productPrice * quantity;
+        
+        // Create transaction object
+        const transaction = {
+          item: productName,
+          amount: amount,
+          category: category,
+          quantity: quantity,
+          date: new Date().toISOString(),
+          source: 'main_dashboard',
+          productPrice: productPrice
+        };
+        
+        // Add to local transactions
+        this.data.transactions.unshift(transaction);
+        
+        // Save to Firebase
+        this.saveToFirebase(transaction);
+        
+        // Add to details array
+        transactionDetails.push({
+          product: productName,
+          quantity: quantity,
+          price: productPrice,
+          amount: amount
+        });
+        
+        // Update totals
+        totalAmount += amount;
+        totalQuantity += quantity;
+        saleMade = true;
+      }
+    });
+    
+    if (!saleMade) {
+      alert('Please enter quantity for at least one product!');
+      return;
+    }
+    
+    // Update local balance and sales count
+    this.data.balance += totalAmount;
+    
+    // Only count as sales for food and drink categories
+    if (category === 'food' || category === 'drink') {
+      this.data.salesCount += totalQuantity;
+    }
+    
+    // Save and update
+    this.saveData();
+    this.renderDashboard();
+    this.closeModal();
+    
+    alert(`Added sale: ${totalQuantity} items for ${this.formatCurrency(totalAmount)}`);
+  }
+  
+  // Password Modal Functions
+  openPasswordModal(action) {
+    this.currentAction = action;
+    if (action === 'reset') {
+      document.getElementById('passwordTitle').textContent = 'Full Reset Dashboard';
+    } else {
+      document.getElementById('passwordTitle').textContent = 'Delete Last Transaction';
+    }
+    document.getElementById('passwordInput').value = '';
+    document.getElementById('passwordModal').style.display = 'flex';
+  }
+  
+  closePasswordModal() {
+    document.getElementById('passwordModal').style.display = 'none';
+    this.currentAction = null;
+  }
+  
+  verifyPassword() {
+    const password = document.getElementById('passwordInput').value;
+    
+    if (password !== this.adminPassword) {
+      alert('Incorrect password!');
+      return;
+    }
+    
+    if (this.currentAction === 'delete') {
+      this.deleteLastTransaction();
+    } else if (this.currentAction === 'reset') {
+      // Show warning about full reset vs daily reset
+      if (confirm('⚠️ WARNING: This is a FULL RESET\n\nThis will delete ALL transactions permanently and set balance to ZERO.\n\nIf you only want to reset the daily view, use "Reset Daily View" in the menu instead.\n\nContinue with FULL RESET?')) {
+        this.resetDashboard();
+      }
+    }
+    
+    this.closePasswordModal();
+  }
+  
+  deleteLastTransaction() {
+    if (this.data.transactions.length === 0) {
+      alert('No LOCAL transactions to delete!');
+      return;
+    }
+    
+    const lastTransaction = this.data.transactions[0];
+    this.data.balance = Math.max(0, this.data.balance - (lastTransaction.amount || 0));
+    
+    // Update sales count if it was a sale
+    if ((lastTransaction.category === 'food' || lastTransaction.category === 'drink') && lastTransaction.quantity) {
+      this.data.salesCount = Math.max(0, this.data.salesCount - lastTransaction.quantity);
+    }
+    
+    this.data.transactions.shift(); // Remove the first (most recent) transaction
+    this.saveData();
+    
+    // Force re-render immediately
+    this.renderDashboard();
+    
+    alert('Last LOCAL transaction deleted successfully!');
+  }
+  
+  resetDashboard() {
+    if (confirm('⚠️ FULL RESET DASHBOARD\n\nThis will clear ALL main dashboard transactions and set balance to ZERO.\n\nBranch transactions from Firebase will still show.\n\nTo hide branch transactions, use "Clear EVERYTHING" button.\n\nContinue?')) {
+      // Clear local data
+      this.data.balance = 0;
+      this.data.salesCount = 0;
+      this.data.transactions = [];
+      this.saveData();
+      
+      // Also reset daily view
+      this.performDailyReset();
+      
+      // FORCE IMMEDIATE RENDER to show changes
+      setTimeout(() => {
+        this.renderDashboard();
+      }, 100);
+      
+      alert('Dashboard FULLY reset! All local data cleared.\n\nNote: Branch transactions still show because they come from Firebase.');
+    }
+  }
+  
+  // COMPLETE RESET - Clears EVERYTHING including branch view
+  completeResetEverything() {
+    if (confirm('⚠️ NUCLEAR OPTION!\n\nThis will:\n1. Clear ALL main dashboard data\n2. Clear branch transaction view\n3. Show empty dashboard\n\nNote: Branch data in Firebase is NOT deleted.\n\nContinue?')) {
+      // Clear local data
+      this.data.balance = 0;
+      this.data.salesCount = 0;
+      this.data.transactions = [];
+      this.saveData();
+      
+      // Clear Firebase data from memory
+      allBranchTransactions = [];
+      branchData = {};
+      
+      // Reset daily view
+      this.performDailyReset();
+      
+      // Force re-render immediately
+      this.renderDashboard();
+      
+      alert('✅ COMPLETE RESET! Everything is now empty.\n\nIf branch transactions reappear, they are coming live from Firebase.');
+    }
+  }
+  
+  // Menu Functions
+  openMenuModal() {
+    document.getElementById('menuModal').style.display = 'flex';
+  }
+  
+  closeMenuModal() {
+    document.getElementById('menuModal').style.display = 'none';
+  }
+  
+  // Admin Functions
+  openAdminModal() {
+    document.getElementById('adminModal').style.display = 'flex';
+    this.closeMenuModal();
+  }
+  
+  closeAdminModal() {
+    document.getElementById('adminModal').style.display = 'none';
+  }
+  
+  addNewProduct() {
+    const category = document.getElementById('productCategory').value;
+    const name = document.getElementById('productName').value.trim();
+    const price = parseFloat(document.getElementById('productPrice').value);
+    
+    if (!name || !price || price <= 0) {
+      alert('Please enter valid product details!');
+      return;
+    }
+    
+    if (!this.data.products[category]) {
+      this.data.products[category] = [];
+    }
+    
+    this.data.products[category].push({ name, price });
+    this.saveData();
+    
+    document.getElementById('productName').value = '';
+    document.getElementById('productPrice').value = '';
+    
+    alert(`Added "${name}" to ${this.productCategories[category]} at ${this.formatCurrency(price)}`);
+  }
+  
+  exportData() {
+    // Combine local data with Firebase branch data
+    const exportData = {
+      ...this.data,
+      branchTransactions: allBranchTransactions,
+      branchData: branchData,
+      exportDate: new Date().toISOString()
+    };
+    
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `smithyz-dashboard-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    alert('Data exported successfully!');
+    this.closeMenuModal();
+  }
+}
+
+// Initialize Firebase and Dashboard
+let dashboard;
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeFirebase();
+    dashboard = new DashboardManager();
+});
+
+// Global functions for onclick handlers
+function openSaleModal() { if (dashboard) dashboard.openSaleModal(); }
+function openServiceModal() { if (dashboard) dashboard.openServiceModal(); }
+function closeModal() { if (dashboard) dashboard.closeModal(); }
+function loadProducts() { if (dashboard) dashboard.loadProducts(); }
+function processSale() { if (dashboard) dashboard.processSale(); }
+function openPasswordModal(action) { if (dashboard) dashboard.openPasswordModal(action); }
+function closePasswordModal() { if (dashboard) dashboard.closePasswordModal(); }
+function verifyPassword() { if (dashboard) dashboard.verifyPassword(); }
+function openMenuModal() { if (dashboard) dashboard.openMenuModal(); }
+function closeMenuModal() { if (dashboard) dashboard.closeMenuModal(); }
+function openAdminModal() { if (dashboard) dashboard.openAdminModal(); }
+function closeAdminModal() { if (dashboard) dashboard.closeAdminModal(); }
+function addNewProduct() { if (dashboard) dashboard.addNewProduct(); }
+function exportData() { if (dashboard) dashboard.exportData(); }
+function dailyReset() { if (dashboard) dashboard.manualDailyReset(); }
+function completeResetEverything() { if (dashboard) dashboard.completeResetEverything(); }
+</script>
+</body>
+</html>
